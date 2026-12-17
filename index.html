@@ -1265,6 +1265,26 @@ body { margin: 0; font-family: var(--wf-font); background: #e3ded5; color: #3f3a
 @media (prefers-reduced-motion: reduce) { .wf .loading .ic { animation: none; } .wf .fig .hl path, .wf .opt.card.lg { transition: none; } }
 
 </style>
+<style>
+/* ===== 다국어 글꼴 · 줄바꿈 (내장 글꼴은 한글용 일부 글자만 있어 다른 언어는 기기 글꼴 사용) ===== */
+:root:not([lang="ko"]) { --wf-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+:root[lang="zh-Hans"] { --wf-font: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+:root[lang="zh-Hant"] { --wf-font: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC", sans-serif; }
+:root[lang="ja"] { --wf-font: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+:root:not([lang="ko"]) .wf { overflow-wrap: break-word; }
+:root[lang^="zh"] .wf, :root[lang="ja"] .wf { word-break: normal; line-break: strict; }
+/* 긴 번역문: 글자를 조금 줄이고, 진료 방향 · 안내 목록은 줄바꿈 허용 */
+:root:not([lang="ko"]):not([lang^="zh"]):not([lang="ja"]) .wf { --fs-h1: calc(50 * var(--u)); --fs-h2: calc(36 * var(--u)); --fs-body: calc(29 * var(--u)); --fs-sm: calc(26 * var(--u)); }
+:root:not([lang="ko"]) .wf .trk-row .n, :root:not([lang="ko"]) .wf .trk-row .l, :root:not([lang="ko"]) .wf .cand .l { white-space: normal; min-width: 0; hyphens: auto; }
+:root:not([lang="ko"]) .wf .trk-row .n { line-height: 1.3; }
+:root:not([lang="ko"]) .wf .steps-n li > .tx { min-width: 0; flex: 1; }
+:root:not([lang="ko"]) .wf .z-body { gap: var(--u32); }
+:root:not([lang="ko"]) .wf .done-row .steps-n li > .tx { white-space: normal; line-height: 1.35; }
+:root:not([lang="ko"]) .wf .opt.chip { height: auto; line-height: 1.3; white-space: normal; padding-left: var(--u12); padding-right: var(--u12); }
+:root:not([lang="ko"]) .wf .card.accent .disp { font-size: var(--fs-h1); line-height: 1.25; overflow-wrap: anywhere; }
+:root:not([lang="ko"]) .wf .card.accent .btn { height: auto; min-width: 0; white-space: normal; line-height: 1.3; }
+:root:not([lang="ko"]) .wf .seg > * { line-height: 1.2; font-size: var(--fs-sm); }
+</style>
 </head>
 <body>
 <div class="stage"><div class="device"><div id="mount"></div></div></div>
@@ -1945,7 +1965,7 @@ S['sym-note'] = function (st) {
     top: WF.top({ step: 3, lang: st.lang }),
     title: WF.title('더 알리고 싶은 내용이 있나요?'),
     body: `<div class="sec">${WF.field({ label: '직접 입력', icon: 'pencil', req: false, cls: 'c12', control: ta })}<div class="cap ta-r c12 counter">${st.note.length} / 300자</div></div>` +
-      WF.sec('자주 쓰는 문장', WF.grp(WF.PHRASES.map((p) => WF.opt('chip', st.note.includes(p), p, null, { v: p, cls: 'c4' })), 'phrase'), { icon: 'chat' }),
+      WF.sec('자주 쓰는 문장', WF.grp(WF.PHRASES.map((p) => WF.opt('chip', st.note.includes(WF.t ? WF.t(p, st.lang) : p), p, null, { v: p, cls: 'c4' })), 'phrase'), { icon: 'chat' }),
     kbd: WF.interactive && st.kbdOpen ? WF.kbd({ layer: st.kbdLayer || 'en', shift: !!st.kbdShift }) : '',
     status: '건너뛰려면 다음을 눌러 주세요',
     bottom: WF.nav({ prev: 'sym-level', next: 'det-dir' }),
@@ -2155,6 +2175,443 @@ WF.render = function (id, st, o) {
 
 </script>
 <script>
+/* ===== 다국어: 화면에 그려진 한국어 문구를 선택한 언어로 바꿈 (한국어가 원문) =====
+   번역 수정: 아래 WF.I18N 의 "한국어 원문": [en, zh, zt, ja, vi, mn, uz, ru, es, fr, de] 를 고치면 됨 */
+(function () {
+'use strict';
+const WF = window.WF;
+WF.I18N_CODES = ['en', 'zh', 'zt', 'ja', 'vi', 'mn', 'uz', 'ru', 'es', 'fr', 'de'];
+WF.I18N = {
+"시작":["Start", "开始", "開始", "開始", "Bắt đầu", "Эхлэл", "Boshlash", "Начало", "Inicio", "Début", "Start"],
+"접수":["Check-in", "挂号", "掛號", "受付", "Đăng ký", "Бүртгэл", "Ro‘yxat", "Регистрация", "Registro", "Accueil", "Anmeldung"],
+"증상":["Symptoms", "症状", "症狀", "症状", "Triệu chứng", "Шинж тэмдэг", "Belgilar", "Симптомы", "Síntomas", "Symptômes", "Symptome"],
+"추리":["Guide", "分析", "分析", "絞り込み", "Sàng lọc", "Шинжилгээ", "Tahlil", "Подбор", "Análisis", "Analyse", "Analyse"],
+"요약":["Summary", "摘要", "摘要", "確認", "Tóm tắt", "Хураангуй", "Xulosa", "Сводка", "Resumen", "Résumé", "Übersicht"],
+"완료":["Done", "完成", "完成", "完了", "Hoàn tất", "Дууссан", "Tayyor", "Готово", "Listo", "Terminé", "Fertig"],
+"머리":["Head", "头部", "頭部", "頭", "Đầu", "Толгой", "Bosh", "Голова", "Cabeza", "Tête", "Kopf"],
+"얼굴 포함":["incl. face", "含面部", "含臉部", "顔を含む", "gồm mặt", "нүүр орно", "yuz bilan", "включая лицо", "incluye cara", "visage inclus", "inkl. Gesicht"],
+"머리·얼굴":["Head / face", "头部·面部", "頭部·臉部", "頭・顔", "Đầu, mặt", "Толгой, нүүр", "Bosh va yuz", "Голова и лицо", "Cabeza y cara", "Tête et visage", "Kopf / Gesicht"],
+"목":["Neck", "颈部", "頸部", "首", "Cổ", "Хүзүү", "Bo‘yin", "Шея", "Cuello", "Cou", "Hals"],
+"가슴":["Chest", "胸部", "胸部", "胸", "Ngực", "Цээж", "Ko‘krak", "Грудь", "Pecho", "Poitrine", "Brust"],
+"상복부":["Upper abdomen", "上腹部", "上腹部", "上腹部", "Bụng trên", "Дээд хэвлий", "Yuqori qorin", "Верх живота", "Abdomen superior", "Haut du ventre", "Oberbauch"],
+"명치 아래":["below sternum", "心窝下方", "心窩下方", "みぞおちの下", "dưới xương ức", "өвчүүний доор", "to‘sh ostida", "под грудиной", "boca del estómago", "sous le sternum", "unter dem Brustbein"],
+"상복부 (명치 아래)":["Upper abdomen (below sternum)", "上腹部（心窝下方）", "上腹部（心窩下方）", "上腹部（みぞおちの下）", "Bụng trên (dưới xương ức)", "Дээд хэвлий (өвчүүний доор)", "Yuqori qorin (to‘sh ostida)", "Верх живота (под грудиной)", "Abdomen superior (boca del estómago)", "Haut du ventre (sous le sternum)", "Oberbauch (unter dem Brustbein)"],
+"복부":["Abdomen", "腹部", "腹部", "腹部", "Bụng", "Хэвлий", "Qorin", "Живот", "Abdomen", "Ventre", "Bauch"],
+"배꼽 주위":["Around the navel", "肚脐周围", "肚臍周圍", "へその周り", "Quanh rốn", "Хүйсний орчим", "Kindik atrofida", "Вокруг пупка", "Zona del ombligo", "Autour du nombril", "Um den Nabel"],
+"복부 (배꼽 주위)":["Abdomen (around navel)", "腹部（肚脐周围）", "腹部（肚臍周圍）", "腹部（へその周り）", "Bụng (quanh rốn)", "Хэвлий (хүйсний орчим)", "Qorin (kindik atrofi)", "Живот (вокруг пупка)", "Abdomen (zona del ombligo)", "Ventre (autour du nombril)", "Bauch (um den Nabel)"],
+"아랫배":["Lower belly", "小腹", "小腹", "下腹部", "Bụng dưới", "Доод хэвлий", "Qorin pasti", "Низ живота", "Bajo vientre", "Bas-ventre", "Unterbauch"],
+"골반 부위":["pelvic area", "盆腔部位", "骨盆部位", "骨盤のあたり", "vùng chậu", "аарцаг орчим", "chanoq sohasi", "область таза", "zona pélvica", "région du bassin", "Beckenbereich"],
+"아랫배·골반":["Lower belly / pelvis", "小腹·盆腔", "小腹·骨盆", "下腹部・骨盤", "Bụng dưới, chậu", "Доод хэвлий, аарцаг", "Qorin pasti va chanoq", "Низ живота и таз", "Bajo vientre y pelvis", "Bas-ventre et bassin", "Unterbauch / Becken"],
+"어깨":["Shoulder", "肩膀", "肩膀", "肩", "Vai", "Мөр", "Yelka", "Плечо", "Hombro", "Épaule", "Schulter"],
+"팔":["Arm", "手臂", "手臂", "腕", "Tay", "Гар", "Qo‘l", "Рука", "Brazo", "Bras", "Arm"],
+"팔꿈치·손 포함":["incl. elbow, hand", "含肘部·手", "含手肘·手", "ひじ・手を含む", "gồm khuỷu, bàn tay", "тохой, сарвуу орно", "tirsak, kaft bilan", "включая локоть и кисть", "incluye codo y mano", "coude et main inclus", "inkl. Ellbogen, Hand"],
+"다리":["Leg", "腿部", "腿部", "脚", "Chân", "Хөл", "Oyoq", "Нога", "Pierna", "Jambe", "Bein"],
+"무릎·발 포함":["incl. knee, foot", "含膝盖·脚", "含膝蓋·腳", "ひざ・足を含む", "gồm gối, bàn chân", "өвдөг, тавхай орно", "tizza, tovon bilan", "включая колено и стопу", "incluye rodilla y pie", "genou et pied inclus", "inkl. Knie, Fuß"],
+"등":["Back", "背部", "背部", "背中", "Lưng trên", "Нуруу", "Orqa", "Спина", "Espalda", "Dos", "Rücken"],
+"허리":["Lower back", "腰部", "腰部", "腰", "Thắt lưng", "Бүсэлхий", "Bel", "Поясница", "Zona lumbar", "Lombaires", "Kreuz"],
+"엉덩이":["Hip", "臀部", "臀部", "お尻", "Mông", "Өгзөг", "Dumba", "Ягодицы", "Glúteos", "Fesses", "Gesäß"],
+"앞면":["Front", "正面", "正面", "前面", "Mặt trước", "Урд тал", "Old tomon", "Спереди", "Frente", "Face", "Vorne"],
+"뒷면":["Back side", "背面", "背面", "背面", "Mặt sau", "Ар тал", "Orqa tomon", "Сзади", "Dorso", "Dos", "Hinten"],
+"복통·통증":["Pain / stomachache", "腹痛·疼痛", "腹痛·疼痛", "腹痛・痛み", "Đau bụng, đau", "Өвдөлт", "Og‘riq", "Боль", "Dolor", "Douleur", "Schmerzen"],
+"메스꺼움":["Nausea", "恶心", "噁心", "吐き気", "Buồn nôn", "Дотор муухайрах", "Ko‘ngil aynishi", "Тошнота", "Náuseas", "Nausée", "Übelkeit"],
+"구토":["Vomiting", "呕吐", "嘔吐", "嘔吐", "Nôn", "Бөөлжих", "Qusish", "Рвота", "Vómitos", "Vomissements", "Erbrechen"],
+"설사":["Diarrhea", "腹泻", "腹瀉", "下痢", "Tiêu chảy", "Суулгалт", "Ich ketishi", "Понос", "Diarrea", "Diarrhée", "Durchfall"],
+"변비":["Constipation", "便秘", "便秘", "便秘", "Táo bón", "Өтгөн хатах", "Qabziyat", "Запор", "Estreñimiento", "Constipation", "Verstopfung"],
+"식욕 저하":["Loss of appetite", "食欲不振", "食慾不振", "食欲不振", "Chán ăn", "Хоолны дуршилгүй", "Ishtaha pastligi", "Нет аппетита", "Falta de apetito", "Perte d’appétit", "Appetitlosigkeit"],
+"발열":["Fever", "发烧", "發燒", "発熱", "Sốt", "Халууралт", "Isitma", "Температура", "Fiebre", "Fièvre", "Fieber"],
+"어지러움":["Dizziness", "头晕", "頭暈", "めまい", "Chóng mặt", "Толгой эргэх", "Bosh aylanishi", "Головокружение", "Mareo", "Vertiges", "Schwindel"],
+"두통":["Headache", "头痛", "頭痛", "頭痛", "Đau đầu", "Толгой өвдөх", "Bosh og‘rig‘i", "Головная боль", "Dolor de cabeza", "Mal de tête", "Kopfschmerzen"],
+"기침·콧물":["Cough / runny nose", "咳嗽·流涕", "咳嗽·流鼻水", "せき・鼻水", "Ho, sổ mũi", "Ханиах, нус гоожих", "Yo‘tal, tumov", "Кашель, насморк", "Tos y mocos", "Toux, nez qui coule", "Husten, Schnupfen"],
+"가슴 답답함":["Chest tightness", "胸闷", "胸悶", "胸の苦しさ", "Tức ngực", "Цээж давчдах", "Ko‘krak siqilishi", "Тяжесть в груди", "Opresión en el pecho", "Oppression thoracique", "Engegefühl in der Brust"],
+"피로감":["Fatigue", "疲劳", "疲勞", "だるさ", "Mệt mỏi", "Ядаргаа", "Charchoq", "Усталость", "Cansancio", "Fatigue", "Müdigkeit"],
+"밤에 더 심해요":["Worse at night", "晚上更严重", "晚上更嚴重", "夜にひどくなります", "Ban đêm nặng hơn", "Шөнө илүү хүндэрдэг", "Kechasi kuchayadi", "Ночью хуже", "Empeora de noche", "C’est pire la nuit", "Nachts schlimmer"],
+"보건실에서 왔어요":["I came from the school nurse", "我从校医务室来的", "我從學校保健室來的", "保健室から来ました", "Tôi từ phòng y tế trường đến", "Сургуулийн эмчийн өрөөнөөс ирсэн", "Maktab tibbiy xonasidan keldim", "Я из школьного медпункта", "Vengo de la enfermería", "Je viens de l’infirmerie", "Ich komme von der Krankenstation"],
+"약을 먹었어요":["I took medicine", "我吃过药了", "我吃過藥了", "薬を飲みました", "Tôi đã uống thuốc", "Эм уусан", "Dori ichdim", "Я принял(а) лекарство", "Tomé medicamento", "J’ai pris un médicament", "Ich habe Medizin genommen"],
+"통증 없음":["No pain", "无痛", "無痛", "痛みなし", "Không đau", "Өвдөлтгүй", "Og‘riq yo‘q", "Нет боли", "Sin dolor", "Aucune douleur", "Keine Schmerzen"],
+"약한 통증":["Mild pain", "轻微疼痛", "輕微疼痛", "軽い痛み", "Đau nhẹ", "Бага өвдөлт", "Yengil og‘riq", "Слабая боль", "Dolor leve", "Douleur légère", "Leichte Schmerzen"],
+"보통":["Moderate", "中等", "中等", "中くらい", "Vừa phải", "Дунд зэрэг", "O‘rtacha", "Умеренная", "Moderado", "Modérée", "Mittel"],
+"심한 통증":["Severe pain", "剧烈疼痛", "劇烈疼痛", "強い痛み", "Đau nhiều", "Хүчтэй өвдөлт", "Kuchli og‘riq", "Сильная боль", "Dolor intenso", "Douleur forte", "Starke Schmerzen"],
+"참기 어려운 통증":["Unbearable pain", "难以忍受", "難以忍受", "耐えがたい痛み", "Đau không chịu nổi", "Тэсэхийн аргагүй", "Chidab bo‘lmas og‘riq", "Невыносимая боль", "Dolor insoportable", "Douleur insupportable", "Unerträglich"],
+"0 통증 없음":["0 No pain", "0 无痛", "0 無痛", "0 痛みなし", "0 Không đau", "0 Өвдөлтгүй", "0 Og‘riq yo‘q", "0 Нет боли", "0 Sin dolor", "0 Aucune", "0 Keine"],
+"5 보통":["5 Moderate", "5 中等", "5 中等", "5 中くらい", "5 Vừa", "5 Дунд", "5 O‘rtacha", "5 Умеренная", "5 Moderado", "5 Modérée", "5 Mittel"],
+"10 참기 어려움":["10 Unbearable", "10 难以忍受", "10 難以忍受", "10 耐えがたい", "10 Không chịu nổi", "10 Тэсэшгүй", "10 Chidab bo‘lmas", "10 Невыносимая", "10 Insoportable", "10 Insupportable", "10 Unerträglich"],
+"소화기내과":["Gastroenterology", "消化内科", "消化內科", "消化器内科", "Khoa Tiêu hóa", "Хоол боловсруулах эрхтний тасаг", "Gastroenterologiya", "Гастроэнтерология", "Gastroenterología", "Gastro-entérologie", "Gastroenterologie"],
+"복통·메스꺼움·식욕 저하가 소화기 질환과 관련됩니다":["Stomach pain, nausea and poor appetite relate to digestive conditions", "腹痛、恶心、食欲不振与消化系统疾病有关", "腹痛、噁心、食慾不振與消化系統疾病有關", "腹痛・吐き気・食欲不振は消化器の病気に関係します", "Đau bụng, buồn nôn, chán ăn liên quan đến bệnh tiêu hóa", "Хэвлийн өвдөлт, дотор муухайрах нь хоол боловсруулах эрхтний өвчинтэй холбоотой", "Qorin og‘rig‘i va ko‘ngil aynishi hazm a’zolari kasalligiga bog‘liq", "Боль, тошнота и плохой аппетит связаны с болезнями пищеварения", "Dolor, náuseas e inapetencia se relacionan con problemas digestivos", "Douleur, nausée et perte d’appétit sont liées à la digestion", "Schmerzen, Übelkeit und Appetitlosigkeit deuten auf Verdauungsprobleme"],
+"외과":["Surgery", "外科", "外科", "外科", "Khoa Ngoại", "Мэс заслын тасаг", "Jarrohlik", "Хирургия", "Cirugía", "Chirurgie", "Chirurgie"],
+"복부 통증은 급성 복증(충수염 등)일 수 있어 확인이 필요합니다":["Abdominal pain may be acute (e.g. appendicitis) and needs checking", "腹痛可能是急腹症（如阑尾炎），需要确认", "腹痛可能是急腹症（如闌尾炎），需要確認", "腹痛は急性腹症（虫垂炎など）の可能性があり確認が必要です", "Đau bụng có thể cấp tính (như viêm ruột thừa), cần kiểm tra", "Хэвлийн өвдөлт цочмог (мухар олгойн үрэвсэл гэх мэт) байж болзошгүй", "Qorin og‘rig‘i o‘tkir (masalan, appenditsit) bo‘lishi mumkin", "Боль может быть острой (например, аппендицит), нужна проверка", "El dolor puede ser agudo (p. ej., apendicitis); hay que revisarlo", "La douleur peut être aiguë (ex. appendicite) : à vérifier", "Kann akut sein (z. B. Blinddarm) und sollte geprüft werden"],
+"응급실":["Emergency room", "急诊室", "急診室", "救急外来", "Phòng cấp cứu", "Яаралтай тусламж", "Shoshilinch yordam", "Приёмный покой", "Urgencias", "Urgences", "Notaufnahme"],
+"응급 징후가 있다면 응급실 방문이 필요합니다":["Go to the emergency room if there are warning signs", "如有紧急征兆，需要去急诊室", "如有緊急徵兆，需要到急診室", "緊急の兆候があれば救急外来の受診が必要です", "Nếu có dấu hiệu nguy cấp, cần đến cấp cứu", "Яаралтай шинж байвал яаралтай тусламжид хандана уу", "Xavfli belgilar bo‘lsa, shoshilinch yordamga boring", "При тревожных признаках нужен приёмный покой", "Si hay signos de alarma, acuda a urgencias", "En cas de signes d’alerte, allez aux urgences", "Bei Warnzeichen in die Notaufnahme"],
+"통증의 위치":["Pain location", "疼痛位置", "疼痛位置", "痛みの場所", "Vị trí đau", "Өвдөлтийн байрлал", "Og‘riq joyi", "Место боли", "Lugar del dolor", "Lieu de la douleur", "Ort der Schmerzen"],
+"명치 아래, 배꼽 주위, 오른쪽 아래배 중 어디가 가장 아픈지 확인합니다":["Find where it hurts most: upper belly, navel, or lower right", "确认心窝下、肚脐周围、右下腹哪里最痛", "確認心窩下、肚臍周圍、右下腹哪裡最痛", "みぞおち・へそ周り・右下腹のどこが一番痛いか確認します", "Xác định đau nhất ở đâu: trên rốn, quanh rốn hay bụng dưới phải", "Хаана хамгийн их өвдөж байгааг тодруулна", "Qayerda ko‘proq og‘riyotganini aniqlaymiz", "Уточняем, где болит сильнее: под грудиной, у пупка или справа внизу", "Ver dónde duele más: boca del estómago, ombligo o abajo a la derecha", "Où est-ce le plus douloureux : haut, nombril ou bas droit ?", "Wo tut es am meisten weh: Oberbauch, Nabel oder rechts unten"],
+"가장 아픈 곳은 어디인가요?":["Where does it hurt most?", "哪里最痛？", "哪裡最痛？", "一番痛いのはどこですか？", "Đau nhất ở đâu?", "Хаана хамгийн их өвдөж байна вэ?", "Qayeringiz eng ko‘p og‘riyapti?", "Где болит сильнее всего?", "¿Dónde duele más?", "Où avez-vous le plus mal ?", "Wo tut es am meisten weh?"],
+"명치 아래 윗배":["Upper belly below sternum", "心窝下的上腹部", "心窩下的上腹部", "みぞおちの下の上腹部", "Bụng trên dưới xương ức", "Өвчүүний доорх дээд хэвлий", "To‘sh ostidagi yuqori qorin", "Верх живота под грудиной", "Parte alta del abdomen", "Haut du ventre", "Oberbauch"],
+"위·식도 계열 질환과 관련":["Linked to stomach/esophagus conditions", "与胃、食道疾病有关", "與胃、食道疾病有關", "胃・食道の病気に関係", "Liên quan dạ dày, thực quản", "Ходоод, улаан хоолойтой холбоотой", "Oshqozon-qizilo‘ngachga bog‘liq", "Связано с желудком и пищеводом", "Relacionado con estómago o esófago", "Lié à l’estomac ou l’œsophage", "Magen/Speiseröhre"],
+"소장·대장 계열 질환과 관련":["Linked to intestinal conditions", "与小肠、大肠疾病有关", "與小腸、大腸疾病有關", "小腸・大腸の病気に関係", "Liên quan ruột non, ruột già", "Нарийн, бүдүүн гэдэстэй холбоотой", "Ichak kasalliklariga bog‘liq", "Связано с кишечником", "Relacionado con los intestinos", "Lié aux intestins", "Darmbereich"],
+"오른쪽 아래배":["Lower right belly", "右下腹", "右下腹", "右下腹部", "Bụng dưới bên phải", "Баруун доод хэвлий", "O‘ng pastki qorin", "Справа внизу живота", "Abajo a la derecha", "Bas droit du ventre", "Rechter Unterbauch"],
+"충수염 등 급성 복증 확인 필요":["Check for appendicitis or other acute problems", "需排查阑尾炎等急腹症", "需排查闌尾炎等急腹症", "虫垂炎など急性腹症の確認が必要", "Cần kiểm tra viêm ruột thừa, bệnh cấp", "Мухар олгой зэрэг цочмог өвчнийг шалгах", "Appenditsit kabi o‘tkir holatni tekshirish kerak", "Нужно исключить аппендицит", "Descartar apendicitis u otro cuadro agudo", "Vérifier une appendicite", "Blinddarm u. Ä. abklären"],
+"배 전체가 다 아파요":["My whole belly hurts", "整个肚子都痛", "整個肚子都痛", "お腹全体が痛いです", "Đau khắp bụng", "Гэдэс бүхэлдээ өвдөж байна", "Butun qornim og‘riyapti", "Болит весь живот", "Me duele todo el abdomen", "J’ai mal dans tout le ventre", "Der ganze Bauch tut weh"],
+"원인 범위가 넓어 확인 필요":["Many possible causes; needs checking", "可能原因较多，需要确认", "可能原因較多，需要確認", "原因が幅広いため確認が必要", "Nhiều nguyên nhân có thể, cần kiểm tra", "Шалтгаан олон байж болох тул шалгана", "Sabab ko‘p bo‘lishi mumkin, tekshirish kerak", "Причин много, нужна проверка", "Muchas causas posibles; revisar", "Causes multiples : à vérifier", "Viele Ursachen möglich"],
+"음식과의 관계":["Relation to food", "与饮食的关系", "與飲食的關係", "食事との関係", "Liên quan ăn uống", "Хоолтой холбоо", "Ovqat bilan bog‘liqlik", "Связь с едой", "Relación con la comida", "Lien avec les repas", "Bezug zum Essen"],
+"식사 전후로 통증이 달라지는지 확인합니다":["Check whether pain changes around meals", "确认饭前饭后疼痛是否变化", "確認飯前飯後疼痛是否變化", "食事の前後で痛みが変わるか確認します", "Kiểm tra đau có thay đổi trước/sau ăn không", "Хоолны өмнө, дараа өвдөлт өөрчлөгдөх эсэх", "Ovqatdan oldin va keyin og‘riq o‘zgarishini tekshiramiz", "Меняется ли боль до и после еды", "Ver si cambia antes o después de comer", "La douleur change-t-elle avec les repas ?", "Ändert sich der Schmerz beim Essen?"],
+"통증은 언제 심해지나요?":["When does the pain get worse?", "什么时候疼痛加重？", "什麼時候疼痛加重？", "いつ痛みが強くなりますか？", "Khi nào đau nặng hơn?", "Хэзээ илүү өвддөг вэ?", "Og‘riq qachon kuchayadi?", "Когда боль усиливается?", "¿Cuándo empeora el dolor?", "Quand la douleur augmente-t-elle ?", "Wann wird der Schmerz stärker?"],
+"식후에 심해져요":["Worse after eating", "饭后加重", "飯後加重", "食後にひどくなります", "Đau hơn sau khi ăn", "Хоолны дараа", "Ovqatdan keyin", "После еды", "Después de comer", "Après les repas", "Nach dem Essen"],
+"위염·기능성 소화불량과 관련":["Linked to gastritis or indigestion", "与胃炎、消化不良有关", "與胃炎、消化不良有關", "胃炎・機能性ディスペプシアに関係", "Liên quan viêm dạ dày, khó tiêu", "Ходоодны үрэвсэл, хоол шингэлттэй холбоотой", "Gastrit yoki hazm buzilishiga bog‘liq", "Гастрит или диспепсия", "Gastritis o indigestión", "Gastrite ou indigestion", "Gastritis oder Verdauungsstörung"],
+"배고플 때 심해져요":["Worse when hungry", "饿的时候加重", "餓的時候加重", "空腹時にひどくなります", "Đau hơn khi đói", "Өлсөх үед", "Och qolganda", "Когда голоден", "Cuando tengo hambre", "Quand j’ai faim", "Bei Hunger"],
+"위·십이지장 궤양과 관련":["Linked to stomach or duodenal ulcer", "与胃、十二指肠溃疡有关", "與胃、十二指腸潰瘍有關", "胃・十二指腸潰瘍に関係", "Liên quan loét dạ dày, tá tràng", "Ходоод, дээд гэдэсний шархтай холбоотой", "Oshqozon yarasiga bog‘liq", "Язва желудка или двенадцатиперстной кишки", "Úlcera gástrica o duodenal", "Ulcère gastroduodénal", "Magen-/Zwölffingerdarmgeschwür"],
+"매운·기름진 음식 후":["After spicy or greasy food", "吃辛辣、油腻食物后", "吃辛辣、油膩食物後", "辛い・脂っこい物の後", "Sau đồ cay, nhiều dầu mỡ", "Халуун ногоотой, тослог хоолны дараа", "Achchiq yoki yog‘li ovqatdan keyin", "После острой или жирной пищи", "Tras comida picante o grasa", "Après un plat épicé ou gras", "Nach scharfem oder fettigem Essen"],
+"급성 위염·역류와 관련":["Linked to acute gastritis or reflux", "与急性胃炎、反流有关", "與急性胃炎、逆流有關", "急性胃炎・逆流に関係", "Liên quan viêm dạ dày cấp, trào ngược", "Цочмог үрэвсэл, сөөргөлттэй холбоотой", "O‘tkir gastrit yoki reflyuksga bog‘liq", "Острый гастрит или рефлюкс", "Gastritis aguda o reflujo", "Gastrite aiguë ou reflux", "Akute Gastritis oder Reflux"],
+"규칙이 없어요":["No pattern", "没有规律", "沒有規律", "決まっていません", "Không theo quy luật", "Тогтсон дүрэмгүй", "Qonuniyat yo‘q", "Без закономерности", "Sin patrón", "Pas de règle", "Kein Muster"],
+"특정 방향에 큰 영향 없음":["Little effect on any department", "对科室判断影响不大", "對科別判斷影響不大", "診療科の判断に大きな影響なし", "Không ảnh hưởng nhiều đến chẩn đoán khoa", "Чиглэлд их нөлөөлөхгүй", "Yo‘nalishga katta ta’siri yo‘q", "Мало влияет на выбор отделения", "Poco efecto en la orientación", "Peu d’effet sur l’orientation", "Kaum Einfluss"],
+"동반 증상":["Other symptoms", "伴随症状", "伴隨症狀", "併発する症状", "Triệu chứng kèm theo", "Дагалдах шинж", "Qo‘shimcha belgilar", "Сопутствующие симптомы", "Síntomas asociados", "Autres symptômes", "Begleitsymptome"],
+"열·구토·설사가 함께 있는지 확인합니다":["Check for fever, vomiting or diarrhea", "确认是否伴有发烧、呕吐、腹泻", "確認是否伴有發燒、嘔吐、腹瀉", "熱・嘔吐・下痢があるか確認します", "Kiểm tra có sốt, nôn, tiêu chảy không", "Халуурах, бөөлжих, суулгах эсэх", "Isitma, qusish, ich ketishini tekshiramiz", "Есть ли жар, рвота или понос", "Comprobar fiebre, vómitos o diarrea", "Fièvre, vomissements ou diarrhée ?", "Fieber, Erbrechen oder Durchfall?"],
+"다음 증상이 함께 있나요?":["Do you also have any of these?", "还有以下症状吗？", "還有以下症狀嗎？", "次の症状もありますか？", "Bạn có kèm triệu chứng nào sau đây?", "Дараах шинж байна уу?", "Quyidagi belgilar ham bormi?", "Есть ли ещё эти симптомы?", "¿Tiene alguno de estos síntomas?", "Avez-vous aussi ces symptômes ?", "Haben Sie auch eines davon?"],
+"열이 있어요":["I have a fever", "我发烧", "我發燒", "熱があります", "Tôi bị sốt", "Халуурч байна", "Isitmam bor", "У меня жар", "Tengo fiebre", "J’ai de la fièvre", "Ich habe Fieber"],
+"감염성 질환 가능성":["Possible infection", "可能是感染性疾病", "可能是感染性疾病", "感染症の可能性", "Có thể nhiễm trùng", "Халдварт өвчин байж болзошгүй", "Yuqumli kasallik ehtimoli", "Возможна инфекция", "Posible infección", "Infection possible", "Mögliche Infektion"],
+"구토·설사가 있어요":["Vomiting or diarrhea", "有呕吐或腹泻", "有嘔吐或腹瀉", "嘔吐・下痢があります", "Tôi bị nôn, tiêu chảy", "Бөөлжиж, суулгаж байна", "Qusish yoki ich ketishi bor", "Рвота или понос", "Vómitos o diarrea", "Vomissements ou diarrhée", "Erbrechen oder Durchfall"],
+"급성 위장염과 관련":["Linked to acute gastroenteritis", "与急性肠胃炎有关", "與急性腸胃炎有關", "急性胃腸炎に関係", "Liên quan viêm dạ dày ruột cấp", "Цочмог гэдэсний үрэвсэлтэй холбоотой", "O‘tkir gastroenteritga bog‘liq", "Острый гастроэнтерит", "Gastroenteritis aguda", "Gastro-entérite aiguë", "Akute Magen-Darm-Entzündung"],
+"소변을 볼 때 아파요":["It hurts when I urinate", "小便时疼痛", "小便時疼痛", "排尿時に痛みます", "Đau khi đi tiểu", "Шээхэд өвдөж байна", "Siyganda og‘riydi", "Больно мочиться", "Duele al orinar", "Douleur en urinant", "Schmerzen beim Wasserlassen"],
+"비뇨기계 원인 가능성 — 진료과 재확인 필요":["May be urinary — department should be rechecked", "可能是泌尿系统原因——需重新确认科室", "可能是泌尿系統原因——需重新確認科別", "泌尿器が原因の可能性 — 診療科の再確認が必要", "Có thể do tiết niệu — cần xác nhận lại khoa", "Шээсний замын шалтгаантай байж болзошгүй — тасгийг дахин шалгана", "Siydik yo‘li sababli bo‘lishi mumkin — bo‘limni qayta aniqlang", "Возможно, мочевая система — уточнить отделение", "Posible causa urinaria: revisar especialidad", "Cause urinaire possible : service à revérifier", "Evtl. Harnwege — Fachabteilung prüfen"],
+"없어요":["None", "没有", "沒有", "ありません", "Không có", "Байхгүй", "Yo‘q", "Нет", "Ninguno", "Aucun", "Nein"],
+"급성·응급 가능성 낮아짐":["Acute or emergency cause less likely", "急性、急诊可能性降低", "急性、急診可能性降低", "急性・緊急の可能性が低下", "Ít khả năng cấp tính, khẩn cấp", "Яаралтай байх магадлал буурна", "Shoshilinch holat ehtimoli kamayadi", "Экстренная причина менее вероятна", "Menos probable que sea urgente", "Urgence moins probable", "Notfall weniger wahrscheinlich"],
+"시작과 지속 기간":["Onset and duration", "开始时间与持续时长", "開始時間與持續時間", "始まりと期間", "Thời điểm bắt đầu và kéo dài", "Эхэлсэн, үргэлжилсэн хугацаа", "Boshlanishi va davomiyligi", "Начало и длительность", "Inicio y duración", "Début et durée", "Beginn und Dauer"],
+"갑자기 시작했는지, 오래 지속됐는지 확인합니다":["Check whether it began suddenly or has lasted long", "确认是突然开始还是持续很久", "確認是突然開始還是持續很久", "急に始まったか長く続いているか確認します", "Kiểm tra đau đột ngột hay kéo dài", "Гэнэт эхэлсэн үү, удаан үргэлжилсэн үү", "To‘satdanmi yoki uzoq davom etyaptimi", "Началось внезапно или длится давно", "Ver si empezó de repente o lleva tiempo", "Début soudain ou ancien ?", "Plötzlich oder schon länger?"],
+"통증은 언제부터 있었나요?":["Since when have you had pain?", "从什么时候开始痛的？", "從什麼時候開始痛的？", "いつから痛みますか？", "Đau từ khi nào?", "Хэзээнээс өвдсөн бэ?", "Og‘riq qachondan beri?", "Когда началась боль?", "¿Desde cuándo le duele?", "Depuis quand avez-vous mal ?", "Seit wann haben Sie Schmerzen?"],
+"오늘 갑자기":["Suddenly today", "今天突然", "今天突然", "今日急に", "Đột ngột hôm nay", "Өнөөдөр гэнэт", "Bugun to‘satdan", "Внезапно сегодня", "Hoy, de repente", "Soudain aujourd’hui", "Heute plötzlich"],
+"급성 복증 확인 필요":["Acute abdomen should be ruled out", "需排查急腹症", "需排查急腹症", "急性腹症の確認が必要", "Cần kiểm tra bụng cấp", "Цочмог хэвлийг шалгах", "O‘tkir qorin holatini tekshirish kerak", "Нужно исключить острый живот", "Descartar abdomen agudo", "Écarter une urgence abdominale", "Akutes Abdomen abklären"],
+"며칠째 지속돼요":["For several days", "持续好几天了", "持續好幾天了", "数日続いています", "Đã vài ngày", "Хэдэн өдөр үргэлжилж байна", "Bir necha kundan beri", "Уже несколько дней", "Desde hace varios días", "Depuis plusieurs jours", "Seit einigen Tagen"],
+"지속되는 소화기 증상":["Ongoing digestive symptoms", "持续的消化道症状", "持續的消化道症狀", "続いている消化器症状", "Triệu chứng tiêu hóa kéo dài", "Үргэлжилсэн хоол боловсруулах шинж", "Davomli hazm belgilari", "Длительные симптомы пищеварения", "Síntomas digestivos persistentes", "Symptômes digestifs persistants", "Anhaltende Verdauungsbeschwerden"],
+"수 주 이상 반복돼요":["Recurring for weeks", "反复数周以上", "反覆數週以上", "数週間以上繰り返しています", "Lặp lại nhiều tuần", "Хэдэн долоо хоног давтагдаж байна", "Bir necha haftadan beri takrorlanadi", "Повторяется неделями", "Se repite desde hace semanas", "Ça revient depuis des semaines", "Seit Wochen immer wieder"],
+"만성 소화기 질환 가능":["Possible chronic digestive condition", "可能是慢性消化道疾病", "可能是慢性消化道疾病", "慢性の消化器疾患の可能性", "Có thể bệnh tiêu hóa mạn", "Архаг өвчин байж болзошгүй", "Surunkali kasallik bo‘lishi mumkin", "Возможно хроническое заболевание", "Posible trastorno digestivo crónico", "Trouble digestif chronique possible", "Evtl. chronische Erkrankung"],
+"잘 모르겠어요":["I’m not sure", "不太清楚", "不太清楚", "よくわかりません", "Tôi không rõ", "Сайн мэдэхгүй", "Aniq bilmayman", "Не знаю", "No estoy seguro", "Je ne sais pas", "Ich weiß nicht"],
+"방향에 큰 영향 없음":["Little effect on the result", "对结果影响不大", "對結果影響不大", "結果に大きな影響なし", "Ít ảnh hưởng kết quả", "Үр дүнд их нөлөөлөхгүй", "Natijaga katta ta’siri yo‘q", "Мало влияет на результат", "Poco efecto en el resultado", "Peu d’effet sur le résultat", "Kaum Einfluss aufs Ergebnis"],
+"이비인후과":["ENT", "耳鼻喉科", "耳鼻喉科", "耳鼻咽喉科", "Khoa Tai Mũi Họng", "Чих хамар хоолой", "LOR bo‘limi", "ЛОР-отделение", "Otorrinolaringología", "ORL", "HNO"],
+"머리·목 부위의 통증은 코·목·귀 질환과 관련되는 경우가 많습니다":["Head and neck pain often relates to nose, throat or ear conditions", "头颈部疼痛常与鼻、喉、耳疾病有关", "頭頸部疼痛常與鼻、喉、耳疾病有關", "頭や首の痛みは鼻・のど・耳の病気が多いです", "Đau đầu cổ thường liên quan mũi, họng, tai", "Толгой, хүзүүний өвдөлт хамар, хоолой, чихтэй холбоотой байдаг", "Bosh-bo‘yin og‘rig‘i ko‘pincha burun, tomoq, quloqqa bog‘liq", "Боль в голове и шее часто связана с ЛОР-органами", "El dolor de cabeza y cuello suele relacionarse con nariz, garganta u oídos", "Souvent lié au nez, à la gorge ou aux oreilles", "Oft Nase, Hals oder Ohren"],
+"신경과":["Neurology", "神经内科", "神經內科", "神経内科", "Khoa Thần kinh", "Мэдрэлийн тасаг", "Nevrologiya", "Неврология", "Neurología", "Neurologie", "Neurologie"],
+"머리 안쪽의 지속되는 통증은 신경계 원인일 수 있습니다":["Lasting pain inside the head may be neurological", "头内部持续疼痛可能是神经原因", "頭內部持續疼痛可能是神經原因", "頭の中の持続する痛みは神経が原因のことがあります", "Đau kéo dài trong đầu có thể do thần kinh", "Толгойн дотор удаан өвдөх нь мэдрэлийн шалтгаантай байж болно", "Bosh ichidagi davomli og‘riq asabga bog‘liq bo‘lishi mumkin", "Длительная боль внутри головы может быть неврологической", "Un dolor persistente puede ser neurológico", "Une douleur persistante peut être neurologique", "Anhaltender Kopfschmerz kann neurologisch sein"],
+"내과":["Internal medicine", "内科", "內科", "内科", "Khoa Nội", "Дотрын тасаг", "Terapiya", "Терапия", "Medicina interna", "Médecine générale", "Innere Medizin"],
+"열·기침 등 전신 증상이 있다면 내과 진료가 필요할 수 있습니다":["With fever or cough you may need internal medicine", "如有发烧、咳嗽等全身症状，可能需看内科", "如有發燒、咳嗽等全身症狀，可能需看內科", "熱・せきなど全身症状があれば内科受診が必要な場合があります", "Nếu sốt, ho, có thể cần khám nội", "Халуурах, ханиах бол дотрын үзлэг хэрэгтэй байж болно", "Isitma, yo‘tal bo‘lsa terapevt kerak bo‘lishi mumkin", "При жаре и кашле может понадобиться терапевт", "Con fiebre o tos puede necesitar medicina interna", "Fièvre ou toux : médecine générale conseillée", "Bei Fieber oder Husten ggf. Innere Medizin"],
+"아픈 위치의 종류":["Type of pain area", "疼痛部位类型", "疼痛部位類型", "痛む場所の種類", "Loại vị trí đau", "Өвдөх газрын төрөл", "Og‘riq sohasi turi", "Где именно болит", "Tipo de zona dolorida", "Type de zone douloureuse", "Art der Schmerzstelle"],
+"머리 안쪽인지, 목·귀 주변인지 확인합니다":["Check whether it is inside the head or around throat/ears", "确认是头内部还是喉、耳周围", "確認是頭內部還是喉、耳周圍", "頭の中か、のど・耳の周りか確認します", "Kiểm tra đau trong đầu hay quanh cổ, tai", "Толгой дотор уу, хоолой, чихний орчим уу", "Bosh ichidami yoki tomoq, quloq atrofidami", "Внутри головы или у горла и ушей", "Ver si es dentro de la cabeza o en garganta u oídos", "Dans la tête ou près de la gorge et des oreilles ?", "Im Kopf oder an Hals/Ohren?"],
+"가장 불편한 곳은 어디인가요?":["Where is the discomfort worst?", "哪里最不舒服？", "哪裡最不舒服？", "一番つらいのはどこですか？", "Chỗ nào khó chịu nhất?", "Хаана хамгийн их зовиуртай вэ?", "Qayer eng ko‘p bezovta qilyapti?", "Что беспокоит больше всего?", "¿Dónde le molesta más?", "Où est la gêne principale ?", "Wo ist es am unangenehmsten?"],
+"머리 안쪽이 아파요":["It hurts inside my head", "头里面痛", "頭裡面痛", "頭の中が痛いです", "Đau bên trong đầu", "Толгой дотор өвдөж байна", "Boshim ichi og‘riyapti", "Болит внутри головы", "Me duele por dentro de la cabeza", "J’ai mal dans la tête", "Schmerzen im Kopf"],
+"두통·신경계 원인 가능성":["Possible headache/neurological cause", "可能是头痛或神经原因", "可能是頭痛或神經原因", "頭痛・神経が原因の可能性", "Có thể do đau đầu, thần kinh", "Мэдрэлийн шалтгаантай байж болно", "Asab bilan bog‘liq bo‘lishi mumkin", "Возможна неврологическая причина", "Posible causa neurológica", "Cause neurologique possible", "Evtl. neurologisch"],
+"목이 붓고 아파요":["My throat is swollen and sore", "喉咙又肿又痛", "喉嚨又腫又痛", "のどが腫れて痛いです", "Cổ họng sưng đau", "Хоолой хавдаж өвдөж байна", "Tomog‘im shishib og‘riyapti", "Горло опухло и болит", "La garganta está hinchada y duele", "Gorge gonflée et douloureuse", "Hals ist geschwollen und tut weh"],
+"감기·편도염 등과 관련":["Linked to colds or tonsillitis", "与感冒、扁桃体炎有关", "與感冒、扁桃腺炎有關", "かぜ・扁桃炎などに関係", "Liên quan cảm, viêm amidan", "Ханиад, гүйлсэн булчирхайтай холбоотой", "Shamollash yoki angina", "Простуда или тонзиллит", "Resfriado o amigdalitis", "Rhume ou angine", "Erkältung oder Mandelentzündung"],
+"귀 주변이 아파요":["It hurts around my ear", "耳朵周围痛", "耳朵周圍痛", "耳の周りが痛いです", "Đau quanh tai", "Чихний орчим өвдөж байна", "Qulog‘im atrofi og‘riyapti", "Болит около уха", "Me duele cerca del oído", "J’ai mal autour de l’oreille", "Schmerzen ums Ohr"],
+"이비인후과 진료와 관련":["Relates to ENT care", "与耳鼻喉科有关", "與耳鼻喉科有關", "耳鼻咽喉科の診療に関係", "Liên quan khám tai mũi họng", "Чих хамар хоолойн үзлэгтэй холбоотой", "LOR ko‘rigiga bog‘liq", "Профиль ЛОРа", "Corresponde a otorrino", "Relève de l’ORL", "HNO-Bereich"],
+"이마·눈 주위가 아파요":["Forehead or around eyes hurts", "额头或眼周痛", "額頭或眼周痛", "おでこ・目の周りが痛いです", "Đau trán, quanh mắt", "Дух, нүдний орчим өвдөж байна", "Peshona, ko‘z atrofi og‘riyapti", "Болит лоб или вокруг глаз", "Me duele la frente u ojos", "Mal au front ou aux yeux", "Stirn/Augen schmerzen"],
+"부비동염(축농증) 가능성":["Possible sinusitis", "可能是鼻窦炎", "可能是鼻竇炎", "副鼻腔炎の可能性", "Có thể viêm xoang", "Хамрын дайвар хөндийн үрэвсэл байж болно", "Sinusit ehtimoli", "Возможен синусит", "Posible sinusitis", "Sinusite possible", "Evtl. Nebenhöhlenentzündung"],
+"열과 기침":["Fever and cough", "发烧与咳嗽", "發燒與咳嗽", "熱とせき", "Sốt và ho", "Халуурах, ханиах", "Isitma va yo‘tal", "Жар и кашель", "Fiebre y tos", "Fièvre et toux", "Fieber und Husten"],
+"발열·기침 등 전신 증상을 확인합니다":["Check for fever, cough and other symptoms", "确认发烧、咳嗽等全身症状", "確認發燒、咳嗽等全身症狀", "発熱・せきなどの全身症状を確認します", "Kiểm tra sốt, ho và toàn thân", "Халуурах, ханиах зэрэг шинжийг шалгана", "Isitma, yo‘tal belgilarini tekshiramiz", "Проверяем жар, кашель и т. п.", "Comprobar fiebre, tos, etc.", "Vérifier fièvre, toux, etc.", "Fieber, Husten usw. prüfen"],
+"열이 있거나 몸이 떨려요?":["Do you have fever or chills?", "发烧或发抖吗？", "有發燒或發抖嗎？", "熱や寒気がありますか？", "Bạn có sốt hoặc rét run không?", "Халуурч эсвэл даарч чичирч байна уу?", "Isitma yoki titroq bormi?", "Есть жар или озноб?", "¿Tiene fiebre o escalofríos?", "Fièvre ou frissons ?", "Fieber oder Schüttelfrost?"],
+"열이 있어요 (38℃ 이상)":["Yes, 38℃ or higher", "发烧（38℃以上）", "發燒（38℃以上）", "熱があります（38℃以上）", "Sốt (từ 38℃)", "Халуунтай (38℃-аас дээш)", "Isitmam bor (38℃ va yuqori)", "Температура 38℃ и выше", "Fiebre (38℃ o más)", "Fièvre (38℃ ou plus)", "Fieber (ab 38℃)"],
+"기침·콧물이 있어요":["Cough or runny nose", "有咳嗽、流鼻涕", "有咳嗽、流鼻水", "せき・鼻水があります", "Ho, sổ mũi", "Ханиаж, нус гоожиж байна", "Yo‘tal yoki tumov bor", "Кашель или насморк", "Tos o mocos", "Toux ou nez qui coule", "Husten oder Schnupfen"],
+"호흡기 감염과 관련":["Linked to respiratory infection", "与呼吸道感染有关", "與呼吸道感染有關", "呼吸器感染に関係", "Liên quan nhiễm trùng hô hấp", "Амьсгалын замын халдвартай холбоотой", "Nafas yo‘li infeksiyasi", "Инфекция дыхательных путей", "Infección respiratoria", "Infection respiratoire", "Atemwegsinfekt"],
+"열은 없어요":["No fever", "没有发烧", "沒有發燒", "熱はありません", "Không sốt", "Халуунгүй", "Isitma yo‘q", "Температуры нет", "No tengo fiebre", "Pas de fièvre", "Kein Fieber"],
+"감염 가능성 낮아짐":["Infection less likely", "感染可能性降低", "感染可能性降低", "感染の可能性が低下", "Ít khả năng nhiễm trùng", "Халдварын магадлал буурна", "Infeksiya ehtimoli kamayadi", "Инфекция менее вероятна", "Infección menos probable", "Infection moins probable", "Infektion unwahrscheinlicher"],
+"증상 지속 기간":["Symptom duration", "症状持续时间", "症狀持續時間", "症状の期間", "Thời gian triệu chứng", "Шинж үргэлжилсэн хугацаа", "Belgilar davomiyligi", "Длительность симптомов", "Duración de los síntomas", "Durée des symptômes", "Dauer der Symptome"],
+"증상이 얼마나 지속됐는지 확인합니다":["Check how long symptoms have lasted", "确认症状持续了多久", "確認症狀持續了多久", "症状がどれくらい続いたか確認します", "Kiểm tra triệu chứng kéo dài bao lâu", "Шинж хэр удаан үргэлжилснийг шалгана", "Belgilar qancha davom etganini tekshiramiz", "Сколько длятся симптомы", "Ver cuánto duran los síntomas", "Depuis combien de temps ?", "Wie lange schon?"],
+"증상은 언제부터 있었나요?":["Since when have you had symptoms?", "症状从什么时候开始的？", "症狀從什麼時候開始的？", "症状はいつからですか？", "Triệu chứng có từ khi nào?", "Шинж хэзээнээс илэрсэн бэ?", "Belgilar qachondan beri?", "Когда появились симптомы?", "¿Desde cuándo tiene síntomas?", "Depuis quand ces symptômes ?", "Seit wann die Symptome?"],
+"급성 감염 가능성":["Possible acute infection", "可能是急性感染", "可能是急性感染", "急性感染の可能性", "Có thể nhiễm trùng cấp", "Цочмог халдвар байж болно", "O‘tkir infeksiya ehtimoli", "Возможна острая инфекция", "Posible infección aguda", "Infection aiguë possible", "Evtl. akuter Infekt"],
+"지속되는 염증 가능성":["Possible ongoing inflammation", "可能是持续性炎症", "可能是持續性發炎", "続いている炎症の可能性", "Có thể viêm kéo dài", "Удаан үрэвсэл байж болно", "Davomli yallig‘lanish ehtimoli", "Возможно длительное воспаление", "Posible inflamación persistente", "Inflammation persistante possible", "Evtl. anhaltende Entzündung"],
+"만성 두통·만성 질환 가능":["Possible chronic headache or illness", "可能是慢性头痛或慢性病", "可能是慢性頭痛或慢性病", "慢性頭痛・慢性疾患の可能性", "Có thể đau đầu mạn, bệnh mạn", "Архаг толгойн өвдөлт, өвчин байж болно", "Surunkali kasallik ehtimoli", "Возможна хроническая болезнь", "Posible cefalea o enfermedad crónica", "Céphalée ou maladie chronique possible", "Evtl. chronisch"],
+"주의해야 할 증상":["Warning symptoms", "需注意的症状", "需注意的症狀", "注意すべき症状", "Triệu chứng cần lưu ý", "Анхаарах шинж", "Ogohlantiruvchi belgilar", "Тревожные симптомы", "Síntomas de alarma", "Symptômes d’alerte", "Warnzeichen"],
+"구토·어지러움·목 뻣뻣함 여부를 확인합니다":["Check for vomiting, dizziness or stiff neck", "确认是否呕吐、头晕、颈部僵硬", "確認是否嘔吐、頭暈、頸部僵硬", "嘔吐・めまい・首のこわばりを確認します", "Kiểm tra nôn, chóng mặt, cứng cổ", "Бөөлжих, толгой эргэх, хүзүү хөших эсэх", "Qusish, bosh aylanishi, bo‘yin qotishini tekshiramiz", "Есть ли рвота, головокружение, скованность шеи", "Comprobar vómitos, mareo o rigidez de cuello", "Vomissements, vertiges, nuque raide ?", "Erbrechen, Schwindel, steifer Nacken?"],
+"구토·어지러움이 있어요":["Vomiting or dizziness", "有呕吐、头晕", "有嘔吐、頭暈", "嘔吐・めまいがあります", "Nôn, chóng mặt", "Бөөлжиж, толгой эргэж байна", "Qusish yoki bosh aylanishi bor", "Рвота или головокружение", "Vómitos o mareo", "Vomissements ou vertiges", "Erbrechen oder Schwindel"],
+"신경계 확인이 필요할 수 있음":["Neurological check may be needed", "可能需要神经系统检查", "可能需要神經系統檢查", "神経の確認が必要な場合があります", "Có thể cần kiểm tra thần kinh", "Мэдрэлийн шалгалт хэрэгтэй байж болно", "Asab tekshiruvi kerak bo‘lishi mumkin", "Возможно, нужен невролог", "Puede requerir revisión neurológica", "Examen neurologique éventuel", "Ggf. neurologisch prüfen"],
+"목이 뻣뻣해요":["My neck is stiff", "脖子僵硬", "脖子僵硬", "首がこわばります", "Cổ bị cứng", "Хүзүү хөшиж байна", "Bo‘ynim qotib qolgan", "Шея плохо сгибается", "Tengo el cuello rígido", "J’ai la nuque raide", "Steifer Nacken"],
+"응급 확인이 필요할 수 있음 — 직원에게 알려 주세요":["May be urgent — please tell staff", "可能需要紧急检查——请告知工作人员", "可能需要緊急檢查——請告知工作人員", "緊急確認が必要な場合 — 職員にお知らせください", "Có thể khẩn cấp — hãy báo nhân viên", "Яаралтай байж болно — ажилтанд хэлнэ үү", "Shoshilinch bo‘lishi mumkin — xodimga ayting", "Возможна срочность — сообщите персоналу", "Puede ser urgente: avise al personal", "Peut être urgent : prévenez le personnel", "Evtl. dringend — Personal informieren"],
+"눈이 부시고 빛이 불편해요":["Light bothers my eyes", "怕光、刺眼", "怕光、刺眼", "まぶしくて光がつらいです", "Chói mắt, sợ ánh sáng", "Гэрэл нүд гялбуулж байна", "Yorug‘lik ko‘zimni qamashtiradi", "Свет режет глаза", "Me molesta la luz", "La lumière me gêne", "Licht blendet und stört"],
+"편두통 가능성":["Possible migraine", "可能是偏头痛", "可能是偏頭痛", "片頭痛の可能性", "Có thể đau nửa đầu", "Мигрень байж болно", "Migren ehtimoli", "Возможна мигрень", "Posible migraña", "Migraine possible", "Evtl. Migräne"],
+"가슴 증상은 응급일 수 있어 응급 징후 확인을 먼저 합니다":["Chest symptoms can be urgent, so warning signs are checked first", "胸部症状可能紧急，先确认危险征兆", "胸部症狀可能緊急，先確認危險徵兆", "胸の症状は緊急の場合があるため先に兆候を確認します", "Triệu chứng ngực có thể khẩn cấp, cần kiểm tra trước", "Цээжний шинж яаралтай байж болох тул эхлээд шалгана", "Ko‘krak belgilari shoshilinch bo‘lishi mumkin", "Симптомы в груди могут быть срочными — сначала проверяем это", "Los síntomas del pecho pueden ser urgentes; se revisan primero", "Potentiellement urgent : vérifié en premier", "Brustsymptome können dringend sein — zuerst prüfen"],
+"순환기내과":["Cardiology", "心血管内科", "心臟血管內科", "循環器内科", "Khoa Tim mạch", "Зүрх судасны тасаг", "Kardiologiya", "Кардиология", "Cardiología", "Cardiologie", "Kardiologie"],
+"가슴 통증·두근거림은 심장 관련 원인일 수 있습니다":["Chest pain or palpitations may be heart-related", "胸痛、心悸可能与心脏有关", "胸痛、心悸可能與心臟有關", "胸の痛み・動悸は心臓が原因のことがあります", "Đau ngực, hồi hộp có thể do tim", "Цээж өвдөх, зүрх дэлсэх нь зүрхтэй холбоотой байж болно", "Ko‘krak og‘rig‘i yurakka bog‘liq bo‘lishi mumkin", "Боль и сердцебиение могут быть связаны с сердцем", "Dolor o palpitaciones pueden ser cardíacos", "Douleur ou palpitations : origine cardiaque possible", "Evtl. vom Herzen"],
+"호흡기내과":["Pulmonology", "呼吸内科", "胸腔內科", "呼吸器内科", "Khoa Hô hấp", "Амьсгалын тасаг", "Pulmonologiya", "Пульмонология", "Neumología", "Pneumologie", "Pneumologie"],
+"숨쉴 때 아픈 통증·기침은 호흡기 원인일 수 있습니다":["Pain on breathing or cough may be respiratory", "呼吸时疼痛、咳嗽可能是呼吸道原因", "呼吸時疼痛、咳嗽可能是呼吸道原因", "呼吸時の痛み・せきは呼吸器が原因のことがあります", "Đau khi thở, ho có thể do hô hấp", "Амьсгалахад өвдөх, ханиах нь амьсгалын шалтгаантай байж болно", "Nafas olganda og‘riq nafas yo‘liga bog‘liq bo‘lishi mumkin", "Боль при дыхании и кашель могут быть от лёгких", "Dolor al respirar o tos pueden ser respiratorios", "Origine respiratoire possible", "Evtl. von den Atemwegen"],
+"통증의 성격":["Kind of pain", "疼痛性质", "疼痛性質", "痛みの性質", "Tính chất cơn đau", "Өвдөлтийн шинж", "Og‘riq xususiyati", "Характер боли", "Tipo de dolor", "Nature de la douleur", "Art des Schmerzes"],
+"조이는 통증인지, 찌릿한 통증인지 확인합니다":["Check whether it is squeezing or stabbing", "确认是紧压痛还是刺痛", "確認是緊壓痛還是刺痛", "締め付けか、チクッとするかを確認します", "Kiểm tra đau thắt hay đau nhói", "Базлах уу, хатгуулах уу", "Siquvchimi yoki sanchiqmi", "Давящая или колющая боль", "Ver si es opresivo o punzante", "Serrement ou élancement ?", "Drückend oder stechend?"],
+"가슴 통증은 어떤 느낌인가요?":["What does the chest pain feel like?", "胸痛是什么感觉？", "胸痛是什麼感覺？", "胸の痛みはどんな感じですか？", "Đau ngực cảm giác thế nào?", "Цээжний өвдөлт ямар мэдрэмжтэй вэ?", "Ko‘krak og‘rig‘i qanday?", "Какая боль в груди?", "¿Cómo es el dolor de pecho?", "Comment est la douleur ?", "Wie fühlt sich der Schmerz an?"],
+"가슴을 조이는 듯 아파요":["A squeezing pain", "像胸口被勒紧一样痛", "像胸口被勒緊一樣痛", "締め付けられるように痛いです", "Đau thắt ngực", "Цээж базалсан мэт өвдөнө", "Siqayotgandek og‘riydi", "Давящая боль", "Siento opresión", "Une douleur qui serre", "Drückender Schmerz"],
+"심장 관련 응급 가능성 — 응급 징후 확인 권장":["Possible heart emergency — check warning signs", "可能是心脏急症——建议确认危险征兆", "可能是心臟急症——建議確認危險徵兆", "心臓の緊急事態の可能性 — 兆候の確認を推奨", "Có thể cấp cứu tim — nên kiểm tra ngay", "Зүрхний яаралтай байдал байж болно — шалгана уу", "Yurak bilan shoshilinch holat ehtimoli", "Возможна угроза сердцу — проверьте признаки", "Posible urgencia cardíaca: revisar signos", "Urgence cardiaque possible : à vérifier", "Evtl. Herznotfall — prüfen"],
+"찌릿하고 짧아요":["Sharp and brief", "刺痛且短暂", "刺痛且短暫", "チクッとしてすぐ治まります", "Nhói và ngắn", "Хатгуулаад богино үргэлжилнэ", "Sanchib, qisqa davom etadi", "Резкая и короткая", "Punzante y breve", "Vive et brève", "Kurz und stechend"],
+"근육·신경성 통증 가능성":["Possible muscle or nerve pain", "可能是肌肉或神经痛", "可能是肌肉或神經痛", "筋肉・神経の痛みの可能性", "Có thể đau cơ, thần kinh", "Булчин, мэдрэлийн өвдөлт байж болно", "Mushak yoki asab og‘rig‘i", "Возможна мышечная или нервная боль", "Posible dolor muscular o nervioso", "Douleur musculaire ou nerveuse possible", "Evtl. Muskel-/Nervenschmerz"],
+"명치 쪽이 답답해요":["Tight feeling below sternum", "心窝处发闷", "心窩處發悶", "みぞおちが苦しいです", "Tức vùng thượng vị", "Аюулхай орчим давчдаж байна", "To‘sh osti siqilyapti", "Тяжесть под грудиной", "Pesadez en la boca del estómago", "Gêne au creux de l’estomac", "Druck unter dem Brustbein"],
+"역류·소화기 원인 가능성":["Possible reflux or digestive cause", "可能是反流或消化原因", "可能是逆流或消化原因", "逆流・消化器が原因の可能性", "Có thể do trào ngược, tiêu hóa", "Сөөргөлт, хоол боловсруулах шалтгаан байж болно", "Reflyuks yoki hazm sababli bo‘lishi mumkin", "Возможен рефлюкс", "Posible reflujo o causa digestiva", "Reflux ou cause digestive possible", "Evtl. Reflux"],
+"숨을 쉴 때 아파요":["It hurts when I breathe", "呼吸时痛", "呼吸時痛", "息をすると痛いです", "Đau khi thở", "Амьсгалахад өвдөнө", "Nafas olganda og‘riydi", "Больно дышать", "Duele al respirar", "Douleur en respirant", "Schmerzen beim Atmen"],
+"호흡기 원인 가능성":["Possible respiratory cause", "可能是呼吸道原因", "可能是呼吸道原因", "呼吸器が原因の可能性", "Có thể do hô hấp", "Амьсгалын шалтгаан байж болно", "Nafas yo‘li sababli bo‘lishi mumkin", "Возможна проблема дыхания", "Posible causa respiratoria", "Cause respiratoire possible", "Evtl. Atemwege"],
+"호흡 상태":["Breathing", "呼吸状态", "呼吸狀態", "呼吸の状態", "Tình trạng thở", "Амьсгалын байдал", "Nafas holati", "Дыхание", "Respiración", "Respiration", "Atmung"],
+"호흡곤란 여부를 확인합니다":["Check for breathing difficulty", "确认是否呼吸困难", "確認是否呼吸困難", "呼吸困難の有無を確認します", "Kiểm tra có khó thở không", "Амьсгал давчдах эсэхийг шалгана", "Nafas qisishini tekshiramiz", "Есть ли одышка", "Comprobar dificultad para respirar", "Difficulté à respirer ?", "Atemnot prüfen"],
+"숨쉬기가 어떤가요?":["How is your breathing?", "呼吸怎么样？", "呼吸怎麼樣？", "呼吸はどうですか？", "Bạn thở thế nào?", "Амьсгал ямар байна?", "Nafasingiz qanday?", "Как вам дышится?", "¿Cómo respira?", "Comment respirez-vous ?", "Wie ist die Atmung?"],
+"숨을 쉬기 힘들어요":["It’s hard to breathe", "呼吸困难", "呼吸困難", "息が苦しいです", "Tôi khó thở", "Амьсгалахад хэцүү байна", "Nafas olish qiyin", "Трудно дышать", "Me cuesta respirar", "J’ai du mal à respirer", "Ich bekomme schwer Luft"],
+"응급 징후 — 직원에게 알려 주세요":["Warning sign — please tell staff", "紧急征兆——请告知工作人员", "緊急徵兆——請告知工作人員", "緊急の兆候 — 職員にお知らせください", "Dấu hiệu khẩn cấp — hãy báo nhân viên", "Яаралтай шинж — ажилтанд хэлнэ үү", "Xavfli belgi — xodimga ayting", "Тревожный признак — сообщите персоналу", "Signo de alarma: avise al personal", "Signe d’alerte : prévenez le personnel", "Warnzeichen — Personal informieren"],
+"기침·가래가 있어요":["Cough with phlegm", "有咳嗽、有痰", "有咳嗽、有痰", "せき・たんがあります", "Ho, có đờm", "Ханиаж, цэр гарч байна", "Yo‘tal va balg‘am bor", "Кашель с мокротой", "Tos con flema", "Toux avec glaires", "Husten mit Schleim"],
+"호흡기 감염·질환과 관련":["Linked to respiratory infection or disease", "与呼吸道感染或疾病有关", "與呼吸道感染或疾病有關", "呼吸器の感染・病気に関係", "Liên quan bệnh, nhiễm trùng hô hấp", "Амьсгалын халдвар, өвчинтэй холбоотой", "Nafas yo‘li kasalligiga bog‘liq", "Болезни дыхательных путей", "Infección o enfermedad respiratoria", "Infection ou maladie respiratoire", "Atemwegserkrankung"],
+"평소와 같아요":["Same as usual", "和平时一样", "和平時一樣", "いつもと同じです", "Như bình thường", "Ердийнх шиг", "Odatdagidek", "Как обычно", "Como siempre", "Comme d’habitude", "Wie immer"],
+"응급 가능성 낮아짐":["Emergency less likely", "急诊可能性降低", "急診可能性降低", "緊急の可能性が低下", "Ít khả năng khẩn cấp", "Яаралтай байх магадлал буурна", "Shoshilinchlik ehtimoli kamayadi", "Экстренность менее вероятна", "Menos probable que sea urgente", "Urgence moins probable", "Notfall unwahrscheinlicher"],
+"지속 시간":["Duration", "持续时间", "持續時間", "続いた時間", "Thời gian kéo dài", "Үргэлжилсэн хугацаа", "Davomiyligi", "Длительность", "Duración", "Durée", "Dauer"],
+"지금 갑자기 시작됐어요":["It just started suddenly", "刚刚突然开始", "剛剛突然開始", "今急に始まりました", "Vừa đột ngột bị", "Дөнгөж сая гэнэт эхэлсэн", "Hozir to‘satdan boshlandi", "Только что, внезапно", "Acaba de empezar de golpe", "Ça vient de commencer", "Gerade plötzlich begonnen"],
+"급성 응급 가능성":["Possible acute emergency", "可能是急症", "可能是急症", "急性の緊急事態の可能性", "Có thể cấp cứu", "Яаралтай цочмог байдал байж болно", "O‘tkir shoshilinch holat ehtimoli", "Возможна экстренная ситуация", "Posible urgencia aguda", "Urgence aiguë possible", "Evtl. akuter Notfall"],
+"지속되는 심장·호흡기 증상":["Ongoing heart or lung symptoms", "持续的心脏、呼吸症状", "持續的心臟、呼吸症狀", "続いている心臓・呼吸器症状", "Triệu chứng tim, hô hấp kéo dài", "Үргэлжилсэн зүрх, амьсгалын шинж", "Davomli yurak-nafas belgilari", "Длительные симптомы сердца и лёгких", "Síntomas cardiorrespiratorios persistentes", "Symptômes cardio-respiratoires persistants", "Anhaltende Herz-/Lungenbeschwerden"],
+"운동할 때만 나타나요":["Only during exercise", "只在运动时出现", "只在運動時出現", "運動するときだけです", "Chỉ khi vận động", "Зөвхөн дасгалын үед", "Faqat mashq paytida", "Только при нагрузке", "Solo al hacer ejercicio", "Seulement à l’effort", "Nur bei Belastung"],
+"심장 기능 확인 필요":["Heart function should be checked", "需要检查心脏功能", "需要檢查心臟功能", "心臓の機能確認が必要", "Cần kiểm tra chức năng tim", "Зүрхний үйл ажиллагааг шалгах", "Yurak faoliyatini tekshirish kerak", "Нужно проверить сердце", "Revisar función cardíaca", "Vérifier la fonction cardiaque", "Herzfunktion prüfen"],
+"정형외과":["Orthopedics", "骨科", "骨科", "整形外科", "Khoa Chấn thương chỉnh hình", "Гэмтэл согогийн тасаг", "Ortopediya", "Ортопедия", "Traumatología", "Orthopédie", "Orthopädie"],
+"관절·뼈·허리 통증은 정형외과 진료와 관련됩니다":["Joint, bone and back pain relate to orthopedics", "关节、骨骼、腰痛与骨科有关", "關節、骨骼、腰痛與骨科有關", "関節・骨・腰の痛みは整形外科です", "Đau khớp, xương, lưng thuộc khoa chỉnh hình", "Үе, яс, нурууны өвдөлт гэмтлийн тасагт хамаарна", "Bo‘g‘im, suyak, bel og‘rig‘i ortopedga tegishli", "Боль в суставах, костях и пояснице — к ортопеду", "Articulaciones, huesos y lumbares: traumatología", "Articulations, os, dos : orthopédie", "Gelenke, Knochen, Rücken: Orthopädie"],
+"재활의학과":["Rehabilitation medicine", "康复医学科", "復健科", "リハビリテーション科", "Khoa Phục hồi chức năng", "Сэргээн засах тасаг", "Reabilitatsiya", "Реабилитация", "Rehabilitación", "Rééducation", "Rehabilitation"],
+"근육통·자세 원인 통증은 재활 치료로 호전되는 경우가 많습니다":["Muscle or posture pain often improves with rehab", "肌肉痛、姿势引起的疼痛常通过康复改善", "肌肉痛、姿勢引起的疼痛常透過復健改善", "筋肉痛や姿勢の痛みはリハビリで改善しやすいです", "Đau cơ, do tư thế thường cải thiện nhờ phục hồi", "Булчин, биеийн байрлалын өвдөлт сэргээн засахад сайжирдаг", "Mushak og‘rig‘i reabilitatsiyada yaxshilanadi", "Мышечная боль часто проходит после реабилитации", "El dolor muscular o postural suele mejorar con rehabilitación", "Souvent amélioré par la rééducation", "Oft durch Reha besser"],
+"열이나 전신 통증이 동반되면 내과 확인이 필요할 수 있습니다":["With fever or body aches, see internal medicine", "如伴有发烧或全身疼痛，可能需看内科", "如伴有發燒或全身疼痛，可能需看內科", "熱や全身の痛みがあれば内科の確認が必要な場合があります", "Nếu sốt, đau toàn thân, có thể cần khám nội", "Халуурах, бие өвдвөл дотрын үзлэг хэрэгтэй байж болно", "Isitma bo‘lsa terapevt kerak bo‘lishi mumkin", "При жаре и ломоте может понадобиться терапевт", "Con fiebre o dolor general, medicina interna", "Fièvre ou courbatures : médecine générale", "Bei Fieber ggf. Innere Medizin"],
+"아픈 부위의 종류":["Type of painful area", "疼痛部位类型", "疼痛部位類型", "痛む部位の種類", "Loại bộ phận đau", "Өвдөх хэсгийн төрөл", "Og‘riyotgan joy turi", "Что именно болит", "Tipo de zona afectada", "Type de zone atteinte", "Art der Körperstelle"],
+"관절·뼈인지 근육인지 확인합니다":["Check whether it is joint/bone or muscle", "确认是关节骨骼还是肌肉", "確認是關節骨骼還是肌肉", "関節・骨か筋肉か確認します", "Kiểm tra khớp/xương hay cơ", "Үе, яс уу, булчин уу", "Bo‘g‘im-suyakmi yoki mushak", "Сустав, кость или мышца", "Ver si es articulación, hueso o músculo", "Articulation, os ou muscle ?", "Gelenk/Knochen oder Muskel?"],
+"어디가 가장 아픈가요?":["What hurts the most?", "哪里最痛？", "哪裡最痛？", "どこが一番痛いですか？", "Đau nhất ở đâu?", "Юу хамгийн их өвдөж байна?", "Qayer eng ko‘p og‘riydi?", "Что болит сильнее?", "¿Qué le duele más?", "Qu’est-ce qui fait le plus mal ?", "Was tut am meisten weh?"],
+"관절이 아파요 (무릎·어깨·손목)":["Joints hurt (knee, shoulder, wrist)", "关节痛（膝、肩、手腕）", "關節痛（膝、肩、手腕）", "関節が痛い（ひざ・肩・手首）", "Đau khớp (gối, vai, cổ tay)", "Үе өвдөнө (өвдөг, мөр, бугуй)", "Bo‘g‘im og‘riydi (tizza, yelka, bilak)", "Болят суставы (колено, плечо, запястье)", "Articulaciones (rodilla, hombro, muñeca)", "Articulations (genou, épaule, poignet)", "Gelenke (Knie, Schulter, Handgelenk)"],
+"관절·인대 손상 가능성":["Possible joint or ligament injury", "可能是关节、韧带损伤", "可能是關節、韌帶損傷", "関節・靭帯の損傷の可能性", "Có thể tổn thương khớp, dây chằng", "Үе, шөрмөсний гэмтэл байж болно", "Bo‘g‘im yoki pay shikasti ehtimoli", "Возможно повреждение связок", "Posible lesión articular o de ligamentos", "Lésion articulaire possible", "Evtl. Gelenk-/Bandverletzung"],
+"허리·등이 아파요":["Back or lower back hurts", "腰、背痛", "腰、背痛", "腰・背中が痛いです", "Đau lưng, thắt lưng", "Нуруу, бүсэлхий өвдөнө", "Bel yoki orqa og‘riydi", "Болит спина или поясница", "Me duele la espalda", "J’ai mal au dos", "Rückenschmerzen"],
+"척추·근육 원인 가능성":["Possible spine or muscle cause", "可能是脊椎或肌肉原因", "可能是脊椎或肌肉原因", "背骨・筋肉が原因の可能性", "Có thể do cột sống, cơ", "Нуруу, булчингийн шалтгаан байж болно", "Umurtqa yoki mushak sababli bo‘lishi mumkin", "Возможно, позвоночник или мышцы", "Posible causa vertebral o muscular", "Cause vertébrale ou musculaire", "Evtl. Wirbelsäule/Muskel"],
+"근육이 뻐근해요":["My muscles ache", "肌肉酸痛", "肌肉痠痛", "筋肉が張って痛いです", "Cơ bị mỏi đau", "Булчин хөшиж өвдөнө", "Mushaklarim zirqirayapti", "Ноют мышцы", "Tengo agujetas o tensión", "Muscles courbaturés", "Muskeln sind verspannt"],
+"근육통·과사용 가능성":["Possible strain or overuse", "可能是肌肉痛或过度使用", "可能是肌肉痛或過度使用", "筋肉痛・使いすぎの可能性", "Có thể đau cơ, quá sức", "Булчингийн ядаргаа байж болно", "Mushak zo‘riqishi ehtimoli", "Возможно перенапряжение", "Posible sobrecarga muscular", "Surmenage musculaire possible", "Evtl. Überlastung"],
+"아프게 된 계기":["What caused it", "疼痛起因", "疼痛起因", "痛みのきっかけ", "Nguyên nhân gây đau", "Өвдсөн шалтгаан", "Og‘riq sababi", "Что стало причиной", "Causa del dolor", "Origine de la douleur", "Auslöser"],
+"부상 여부를 확인합니다":["Check for injury", "确认是否受伤", "確認是否受傷", "けがの有無を確認します", "Kiểm tra có chấn thương không", "Гэмтэл авсан эсэхийг шалгана", "Jarohat bor-yo‘qligini tekshiramiz", "Была ли травма", "Comprobar si hubo lesión", "Y a-t-il eu une blessure ?", "Verletzung prüfen"],
+"아프게 된 계기가 있나요?":["Did something cause the pain?", "是什么引起的疼痛？", "有什麼引起疼痛嗎？", "痛くなったきっかけはありますか？", "Có gì khiến bạn bị đau không?", "Өвдөхөд хүргэсэн зүйл бий юу?", "Og‘riqqa nima sabab bo‘ldi?", "Отчего заболело?", "¿Qué provocó el dolor?", "Qu’est-ce qui l’a provoquée ?", "Gab es einen Auslöser?"],
+"넘어지거나 부딪혔어요":["I fell or bumped into something", "摔倒或撞到了", "跌倒或撞到了", "転んだ・ぶつけました", "Bị ngã hoặc va đập", "Унасан эсвэл мөргөсөн", "Yiqildim yoki urildim", "Упал(а) или ударился", "Me caí o me golpeé", "Chute ou choc", "Gestürzt oder angestoßen"],
+"골절·염좌 확인 필요":["Check for fracture or sprain", "需排查骨折、扭伤", "需排查骨折、扭傷", "骨折・捻挫の確認が必要", "Cần kiểm tra gãy xương, bong gân", "Хугарал, булгарлыг шалгах", "Sinish yoki cho‘zilishni tekshirish kerak", "Исключить перелом и растяжение", "Descartar fractura o esguince", "Écarter fracture ou entorse", "Bruch/Verstauchung abklären"],
+"운동·무리 후 아파요":["After exercise or overexertion", "运动或劳累后痛", "運動或勞累後痛", "運動や無理をした後です", "Đau sau tập hoặc làm quá sức", "Дасгал, ачааллын дараа өвдсөн", "Mashq yoki zo‘riqishdan keyin", "После нагрузки", "Tras ejercicio o esfuerzo", "Après un effort", "Nach Sport oder Überlastung"],
+"과사용 손상 가능성":["Possible overuse injury", "可能是过度使用损伤", "可能是過度使用損傷", "使いすぎによる損傷の可能性", "Có thể tổn thương do quá sức", "Хэт ачааллын гэмтэл байж болно", "Zo‘riqish shikasti ehtimoli", "Возможна травма от перегрузки", "Posible lesión por sobreuso", "Lésion de surmenage possible", "Evtl. Überlastungsschaden"],
+"특별한 계기 없어요":["No particular cause", "没有特别原因", "沒有特別原因", "特にきっかけはありません", "Không có nguyên nhân rõ", "Онцгой шалтгаангүй", "Alohida sababi yo‘q", "Без явной причины", "Sin causa clara", "Pas de cause particulière", "Kein besonderer Auslöser"],
+"전신 질환·자세 원인 가능성":["Possible general illness or posture", "可能是全身疾病或姿势原因", "可能是全身疾病或姿勢原因", "全身の病気・姿勢が原因の可能性", "Có thể do bệnh toàn thân, tư thế", "Биеийн өвчин, байрлалаас байж болно", "Umumiy kasallik yoki holat sababli", "Возможна общая болезнь или осанка", "Posible causa general o postural", "Maladie générale ou posture", "Evtl. Allgemeinerkrankung/Haltung"],
+"부종과 움직임":["Swelling and movement", "肿胀与活动", "腫脹與活動", "腫れと動き", "Sưng và cử động", "Хавдар, хөдөлгөөн", "Shish va harakat", "Отёк и подвижность", "Hinchazón y movimiento", "Gonflement et mobilité", "Schwellung und Beweglichkeit"],
+"붓거나 움직이기 어려운지 확인합니다":["Check for swelling or limited movement", "确认是否肿胀或活动困难", "確認是否腫脹或活動困難", "腫れや動かしにくさを確認します", "Kiểm tra sưng hoặc khó cử động", "Хавдсан, хөдлөхөд хэцүү эсэх", "Shish yoki harakat qiyinligini tekshiramiz", "Есть ли отёк и трудно ли двигаться", "Ver si hay hinchazón o dificultad", "Gonflement ou gêne à bouger ?", "Schwellung oder Einschränkung?"],
+"붓거나 움직이기 어려운가요?":["Is it swollen or hard to move?", "肿胀或难以活动吗？", "腫脹或難以活動嗎？", "腫れや動かしにくさはありますか？", "Có sưng hoặc khó cử động không?", "Хавдсан эсвэл хөдлөхөд хэцүү юү?", "Shishganmi yoki qimirlatish qiyinmi?", "Есть отёк или трудно двигать?", "¿Está hinchado o cuesta moverlo?", "Est-ce gonflé ou difficile à bouger ?", "Geschwollen oder schwer beweglich?"],
+"많이 붓고 움직이기 어려워요":["Very swollen and hard to move", "肿得厉害，难以活动", "腫得厲害，難以活動", "ひどく腫れて動かしにくいです", "Sưng nhiều, khó cử động", "Их хавдаж, хөдлөхөд хэцүү", "Juda shishgan, qimirlatish qiyin", "Сильный отёк, трудно двигать", "Muy hinchado y cuesta moverlo", "Très gonflé, difficile à bouger", "Stark geschwollen, kaum beweglich"],
+"응급 확인이 필요할 수 있음":["May need urgent checking", "可能需要紧急检查", "可能需要緊急檢查", "緊急の確認が必要な場合があります", "Có thể cần kiểm tra khẩn", "Яаралтай шалгах шаардлагатай байж болно", "Shoshilinch tekshiruv kerak bo‘lishi mumkin", "Возможно, нужен срочный осмотр", "Puede requerir revisión urgente", "Examen urgent éventuel", "Evtl. dringend prüfen"],
+"조금 붓어요":["Slightly swollen", "有点肿", "有點腫", "少し腫れています", "Hơi sưng", "Бага зэрэг хавдсан", "Biroz shishgan", "Немного отекло", "Un poco hinchado", "Un peu gonflé", "Leicht geschwollen"],
+"염증 가능성":["Possible inflammation", "可能有炎症", "可能發炎", "炎症の可能性", "Có thể bị viêm", "Үрэвсэл байж болно", "Yallig‘lanish ehtimoli", "Возможно воспаление", "Posible inflamación", "Inflammation possible", "Evtl. Entzündung"],
+"붓지 않아요":["Not swollen", "不肿", "不腫", "腫れていません", "Không sưng", "Хавдаагүй", "Shishmagan", "Отёка нет", "No está hinchado", "Pas de gonflement", "Nicht geschwollen"],
+"가벼운 근육 통증 가능성":["Possible mild muscle pain", "可能是轻微肌肉痛", "可能是輕微肌肉痛", "軽い筋肉痛の可能性", "Có thể đau cơ nhẹ", "Хөнгөн булчингийн өвдөлт байж болно", "Yengil mushak og‘rig‘i ehtimoli", "Возможна лёгкая мышечная боль", "Posible dolor muscular leve", "Douleur musculaire légère possible", "Evtl. leichter Muskelschmerz"],
+"제외":["Excluded", "排除", "排除", "除外", "Loại trừ", "Хасагдсан", "Chiqarildi", "Исключено", "Descartado", "Écarté", "Ausgeschlossen"],
+"가능성 낮음":["Low likelihood", "可能性低", "可能性低", "可能性低", "Khả năng thấp", "Магадлал бага", "Ehtimoli past", "Маловероятно", "Poco probable", "Peu probable", "Gering"],
+"가능성 중간":["Medium likelihood", "可能性中等", "可能性中等", "可能性中", "Khả năng vừa", "Магадлал дунд", "Ehtimoli o‘rtacha", "Возможно", "Probabilidad media", "Probabilité moyenne", "Mittel"],
+"가능성 높음":["High likelihood", "可能性高", "可能性高", "可能性高", "Khả năng cao", "Магадлал өндөр", "Ehtimoli yuqori", "Вероятно", "Muy probable", "Très probable", "Hoch"],
+"여성":["Female", "女", "女", "女性", "Nữ", "Эмэгтэй", "Ayol", "Женский", "Mujer", "Femme", "Weiblich"],
+"베트남":["Vietnam", "越南", "越南", "ベトナム", "Việt Nam", "Вьетнам", "Vyetnam", "Вьетнам", "Vietnam", "Vietnam", "Vietnam"],
+"국민건강보험":["National Health Insurance", "国民健康保险", "國民健康保險", "国民健康保険", "Bảo hiểm y tế quốc dân", "Үндэсний эрүүл мэндийн даатгал", "Milliy tibbiy sug‘urta", "Гос. медстрахование", "Seguro Nacional de Salud", "Assurance maladie nationale", "Nationale Krankenversicherung"],
+"국민건강보험공단":["National Health Insurance Service", "国民健康保险公团", "國民健康保險公團", "国民健康保険公団", "Cơ quan Bảo hiểm Y tế Quốc dân", "Эрүүл мэндийн даатгалын байгууллага", "Milliy tibbiy sug‘urta xizmati", "Служба медстрахования", "Servicio Nacional de Seguro de Salud", "Service national d’assurance maladie", "Nationaler Versicherungsdienst"],
+"어제 저녁부터 명치 아래가 아파요. 밥을 먹으면 더 불편해요.":["It has hurt below my sternum since last night. Eating makes it worse.", "从昨晚开始心窝下面痛，吃饭后更不舒服。", "從昨晚開始心窩下面痛，吃飯後更不舒服。", "昨日の夕方からみぞおちが痛いです。食べるともっとつらいです。", "Tôi đau dưới xương ức từ tối qua. Ăn vào càng khó chịu.", "Өчигдөр оройноос аюулхай орчим өвдөж байна. Хоол идэхэд улам зовиуртай.", "Kecha kechqurundan to‘sh ostim og‘riyapti. Ovqat yesam kuchayadi.", "Со вчерашнего вечера болит под грудиной. После еды хуже.", "Me duele la boca del estómago desde anoche. Empeora al comer.", "J’ai mal sous le sternum depuis hier soir. C’est pire en mangeant.", "Seit gestern Abend Schmerzen unter dem Brustbein. Beim Essen schlimmer."],
+"예: 어제 저녁부터 명치 아래가 아파요. 밥을 먹으면 더 불편해요.":["e.g. It has hurt below my sternum since last night. Eating makes it worse.", "例：从昨晚开始心窝下面痛，吃饭后更不舒服。", "例：從昨晚開始心窩下面痛，吃飯後更不舒服。", "例：昨日の夕方からみぞおちが痛いです。食べるともっとつらいです。", "VD: Tôi đau dưới xương ức từ tối qua. Ăn vào càng khó chịu.", "Жишээ: Өчигдөр оройноос аюулхай өвдөж байна.", "Masalan: Kecha kechqurundan to‘sh ostim og‘riyapti.", "Напр.: Со вчерашнего вечера болит под грудиной.", "Ej.: Me duele la boca del estómago desde anoche.", "Ex. : J’ai mal sous le sternum depuis hier soir.", "z. B.: Seit gestern Abend Schmerzen unter dem Brustbein."],
+"로고 이미지 영역":["Logo", "徽标", "標誌", "ロゴ", "Logo", "Лого", "Logotip", "Логотип", "Logotipo", "Logo", "Logo"],
+"선택":["Optional", "选填", "選填", "任意", "Tùy chọn", "Заавал биш", "Ixtiyoriy", "Необязательно", "Opcional", "Facultatif", "Optional"],
+"필수":["Required", "必填", "必填", "必須", "Bắt buộc", "Заавал", "Majburiy", "Обязательно", "Obligatorio", "Obligatoire", "Pflicht"],
+"수정":["Edit", "修改", "修改", "修正", "Sửa", "Засах", "Tahrirlash", "Изменить", "Editar", "Modifier", "Ändern"],
+"진행 단계 (6단계 중 {0}단계)":["Progress (step {0} of 6)", "进度（第{0}步，共6步）", "進度（第{0}步，共6步）", "進行状況（6段階中{0}）", "Tiến trình (bước {0}/6)", "Явц (6-аас {0})", "Jarayon (6 dan {0})", "Этап {0} из 6", "Progreso (paso {0} de 6)", "Étape {0} sur 6", "Schritt {0} von 6"],
+"이전":["Back", "上一步", "上一步", "戻る", "Quay lại", "Буцах", "Orqaga", "Назад", "Atrás", "Retour", "Zurück"],
+"다음":["Next", "下一步", "下一步", "次へ", "Tiếp theo", "Дараах", "Keyingi", "Далее", "Siguiente", "Suivant", "Weiter"],
+"탐색 건너뛰기":["Skip guide", "跳过分析", "略過分析", "スキップ", "Bỏ qua", "Алгасах", "O‘tkazib yuborish", "Пропустить", "Omitir", "Passer", "Überspringen"],
+"직원 호출":["Call staff", "呼叫工作人员", "呼叫工作人員", "職員を呼ぶ", "Gọi nhân viên", "Ажилтан дуудах", "Xodimni chaqirish", "Позвать персонал", "Llamar al personal", "Appeler le personnel", "Personal rufen"],
+"QR 스캔":["Scan QR", "扫描二维码", "掃描 QR", "QR読取", "Quét QR", "QR уншуулах", "QR skanerlash", "Скан QR", "Escanear QR", "Scan QR", "QR scannen"],
+"불러오기":["Load", "读取", "讀取", "読み込み", "Tải thông tin", "Татах", "Yuklash", "Загрузить", "Cargar", "Charger", "Laden"],
+"확인":["Confirm", "确认", "確認", "確認", "Xác nhận", "Батлах", "Tasdiqlash", "Подтвердить", "Confirmar", "Confirmer", "Bestätigen"],
+"진행 중":["In progress", "进行中", "進行中", "進行中", "Đang làm", "Явагдаж байна", "Jarayonda", "Выполняется", "En curso", "En cours", "Läuft"],
+"대기":["Waiting", "等待", "等待", "待機", "Chờ", "Хүлээгдэж байна", "Kutilmoqda", "Ожидание", "Pendiente", "En attente", "Ausstehend"],
+"진료 방향":["Suggested department", "就诊方向", "就診方向", "受診の方向", "Hướng khám", "Үзлэгийн чиглэл", "Ko‘rik yo‘nalishi", "Куда обратиться", "Orientación médica", "Orientation", "Fachrichtung"],
+"단서 선택 전":["No clues yet", "尚未选择线索", "尚未選擇線索", "手がかり未選択", "Chưa chọn manh mối", "Сонгоогүй", "Hali tanlanmagan", "Признаки не выбраны", "Sin pistas aún", "Aucun indice", "Noch keine Hinweise"],
+"가상 키보드":["On-screen keyboard", "屏幕键盘", "螢幕鍵盤", "画面キーボード", "Bàn phím ảo", "Дэлгэцийн гар", "Ekran klaviaturasi", "Экранная клавиатура", "Teclado en pantalla", "Clavier virtuel", "Bildschirmtastatur"],
+"영문":["ABC", "英文", "英文", "英字", "Tiếng Anh", "Англи", "Inglizcha", "Англ.", "Inglés", "Anglais", "Englisch"],
+"한글":["한글", "韩文", "韓文", "ハングル", "Tiếng Hàn", "Солонгос", "Koreyscha", "Корейский", "Coreano", "Coréen", "Koreanisch"],
+"삭제":["Delete", "删除", "刪除", "削除", "Xóa", "Устгах", "O‘chirish", "Удалить", "Borrar", "Effacer", "Löschen"],
+"간격":["Space", "空格", "空格", "空白", "Cách", "Зай", "Bo‘sh joy", "Пробел", "Espacio", "Espace", "Leertaste"],
+"입력 완료":["Done", "输入完成", "輸入完成", "入力完了", "Nhập xong", "Оруулж дууссан", "Tayyor", "Готово", "Listo", "Terminé", "Fertig"],
+"화면을 터치해 주세요":["Please touch the screen", "请触摸屏幕", "請觸摸螢幕", "画面にタッチしてください", "Vui lòng chạm vào màn hình", "Дэлгэцэнд хүрнэ үү", "Ekranga teging", "Коснитесь экрана", "Toque la pantalla", "Touchez l’écran", "Bitte Bildschirm berühren"],
+"접수 시작하기":["Start check-in", "开始挂号", "開始掛號", "受付を始める", "Bắt đầu đăng ký", "Бүртгэл эхлэх", "Ro‘yxatni boshlash", "Начать регистрацию", "Iniciar registro", "Commencer", "Anmeldung starten"],
+"기타 언어":["Other languages", "其他语言", "其他語言", "その他の言語", "Ngôn ngữ khác", "Бусад хэл", "Boshqa tillar", "Другие языки", "Otros idiomas", "Autres langues", "Andere Sprachen"],
+"증상 입력":["Enter symptoms", "输入症状", "輸入症狀", "症状入力", "Nhập triệu chứng", "Шинж оруулах", "Belgilarni kiritish", "Ввод симптомов", "Síntomas", "Symptômes", "Symptome"],
+"이용 순서":["How it works", "使用步骤", "使用步驟", "ご利用の流れ", "Các bước", "Дараалал", "Tartib", "Порядок", "Pasos", "Étapes", "Ablauf"],
+"어서오세요":["Welcome", "欢迎", "歡迎", "ようこそ", "Xin chào", "Тавтай морил", "Xush kelibsiz", "Добро пожаловать", "Bienvenido", "Bienvenue", "Willkommen"],
+"언어 선택 완료":["Language selected", "已选择语言", "已選擇語言", "言語を選択しました", "Đã chọn ngôn ngữ", "Хэл сонгосон", "Til tanlandi", "Язык выбран", "Idioma elegido", "Langue choisie", "Sprache gewählt"],
+"시작할 언어를 선택해 주세요":["Please choose a language to begin", "请选择语言开始", "請選擇語言開始", "言語を選んでください", "Vui lòng chọn ngôn ngữ để bắt đầu", "Эхлэх хэлээ сонгоно уу", "Boshlash uchun tilni tanlang", "Выберите язык", "Elija un idioma para empezar", "Choisissez une langue", "Bitte Sprache wählen"],
+"접수 시작":["Start check-in", "开始挂号", "開始掛號", "受付開始", "Bắt đầu đăng ký", "Бүртгэл эхлэх", "Boshlash", "Начать", "Iniciar registro", "Commencer", "Starten"],
+"직원 도움 요청":["Ask staff for help", "请工作人员帮忙", "請工作人員協助", "職員の手助けを呼ぶ", "Nhờ nhân viên giúp", "Ажилтнаас тусламж авах", "Xodimdan yordam so‘rash", "Помощь персонала", "Pedir ayuda", "Demander de l’aide", "Hilfe anfordern"],
+"언어를 선택해 주세요":["Please select a language", "请选择语言", "請選擇語言", "言語を選んでください", "Vui lòng chọn ngôn ngữ", "Хэлээ сонгоно уу", "Tilni tanlang", "Выберите язык", "Seleccione un idioma", "Sélectionnez une langue", "Bitte Sprache wählen"],
+"선택 완료":["Selected", "选择完成", "選擇完成", "選択完了", "Đã chọn", "Сонгосон", "Tanlandi", "Выбрано", "Seleccionado", "Sélectionné", "Ausgewählt"],
+"어떻게 접수하시겠어요?":["How would you like to check in?", "您想如何挂号？", "您想如何掛號？", "受付方法を選んでください", "Bạn muốn đăng ký cách nào?", "Яаж бүртгүүлэх вэ?", "Qanday ro‘yxatdan o‘tasiz?", "Как вы хотите зарегистрироваться?", "¿Cómo desea registrarse?", "Comment vous enregistrer ?", "Wie möchten Sie sich anmelden?"],
+"미리 접수했어요":["I pre-registered", "我已提前登记", "我已事先登記", "事前受付しました", "Tôi đã đăng ký trước", "Урьдчилан бүртгүүлсэн", "Oldindan ro‘yxatdan o‘tganman", "Я зарегистрировался заранее", "Ya me preinscribí", "Je me suis préinscrit", "Ich bin vorangemeldet"],
+"QR 코드로 불러오기":["Load with QR code", "用二维码读取", "用 QR 碼讀取", "QRコードで読み込む", "Tải bằng mã QR", "QR кодоор татах", "QR-kod orqali yuklash", "Загрузить по QR-коду", "Cargar con código QR", "Charger par QR code", "Per QR-Code laden"],
+"휴대폰 없이 접수할게요":["Check in without a phone", "不用手机挂号", "不用手機掛號", "スマホなしで受付", "Đăng ký không cần điện thoại", "Утасгүй бүртгүүлэх", "Telefonsiz ro‘yxatdan o‘taman", "Без телефона", "Registrarme sin teléfono", "Sans téléphone", "Ohne Handy anmelden"],
+"키오스크에서 직접 입력":["Type on this kiosk", "在本机直接输入", "在本機直接輸入", "この端末で入力", "Nhập trực tiếp trên máy", "Киоск дээр оруулах", "Kioskda kiritish", "Ввести на киоске", "Escribir en el quiosco", "Saisir sur la borne", "Am Terminal eingeben"],
+"접수 방식 선택 완료":["Check-in method selected", "已选择挂号方式", "已選擇掛號方式", "受付方法を選択しました", "Đã chọn cách đăng ký", "Бүртгэлийн арга сонгосон", "Usul tanlandi", "Способ выбран", "Método elegido", "Méthode choisie", "Methode gewählt"],
+"접수 방식을 선택해 주세요":["Please choose a check-in method", "请选择挂号方式", "請選擇掛號方式", "受付方法を選んでください", "Vui lòng chọn cách đăng ký", "Бүртгэлийн аргыг сонгоно уу", "Usulni tanlang", "Выберите способ регистрации", "Elija un método", "Choisissez une méthode", "Bitte Methode wählen"],
+"카메라로 QR 코드 찍기":["Scan the QR with your camera", "用相机扫描二维码", "用相機掃描 QR 碼", "カメラでQRを読む", "Quét mã bằng camera", "Камераар QR уншуулах", "Kamera bilan QR skanerlang", "Наведите камеру на QR", "Escanee con la cámara", "Scannez avec l’appareil photo", "QR mit Kamera scannen"],
+"휴대폰에서 접수 정보 입력":["Enter details on your phone", "在手机上填写信息", "在手機上填寫資料", "スマホで情報を入力", "Nhập thông tin trên điện thoại", "Утсан дээр мэдээлэл оруулах", "Telefonda ma’lumot kiriting", "Введите данные в телефоне", "Complete los datos en el móvil", "Saisissez sur le téléphone", "Daten am Handy eingeben"],
+"키오스크에서 불러오기":["Load on the kiosk", "在本机读取", "在本機讀取", "端末で読み込む", "Tải trên máy", "Киоск дээр татах", "Kioskda yuklang", "Загрузите на киоске", "Cargue en el quiosco", "Chargez sur la borne", "Am Terminal laden"],
+"QR 코드를 스캔해 주세요":["Please scan the QR code", "请扫描二维码", "請掃描 QR 碼", "QRコードを読み取ってください", "Vui lòng quét mã QR", "QR кодыг уншуулна уу", "QR-kodni skanerlang", "Отсканируйте QR-код", "Escanee el código QR", "Scannez le QR code", "Bitte QR-Code scannen"],
+"QR 코드 이미지 영역":["QR code", "二维码", "QR 碼", "QRコード", "Mã QR", "QR код", "QR-kod", "QR-код", "Código QR", "QR code", "QR-Code"],
+"스캔 방법":["How to scan", "扫描方法", "掃描方法", "読み取り方法", "Cách quét", "Уншуулах заавар", "Skanerlash tartibi", "Как отсканировать", "Cómo escanear", "Comment scanner", "So scannen Sie"],
+"불러오는 중입니다":["Loading", "正在读取", "讀取中", "読み込み中です", "Đang tải", "Татаж байна", "Yuklanmoqda", "Загрузка", "Cargando", "Chargement", "Wird geladen"],
+"불러오기 진행률":["Loading progress", "读取进度", "讀取進度", "読み込みの進行", "Tiến độ tải", "Татах явц", "Yuklash jarayoni", "Ход загрузки", "Progreso de carga", "Progression", "Ladefortschritt"],
+"휴대폰에서 입력한 정보를 불러오고 있어요":["Loading the details entered on your phone", "正在读取您在手机上填写的信息", "正在讀取您在手機上填寫的資料", "スマホで入力した情報を読み込んでいます", "Đang tải thông tin bạn nhập trên điện thoại", "Утсан дээр оруулсан мэдээллийг татаж байна", "Telefonda kiritilgan ma’lumot yuklanmoqda", "Загружаем данные из телефона", "Cargando los datos de su móvil", "Chargement des données du téléphone", "Handy-Daten werden geladen"],
+"불러오지 못했습니다":["Could not load", "读取失败", "讀取失敗", "読み込めませんでした", "Không tải được", "Татаж чадсангүй", "Yuklab bo‘lmadi", "Не удалось загрузить", "No se pudo cargar", "Échec du chargement", "Laden fehlgeschlagen"],
+"휴대폰 입력이 끝나지 않았거나 연결이 끊겼어요.":["Phone entry is unfinished or the connection was lost.", "手机输入未完成或连接中断。", "手機輸入未完成或連線中斷。", "スマホの入力が未完了か、接続が切れました。", "Chưa nhập xong trên điện thoại hoặc mất kết nối.", "Утсан дээр дуусаагүй эсвэл холболт тасарсан.", "Telefonda kiritish tugamagan yoki aloqa uzilgan.", "Ввод в телефоне не завершён или связь прервана.", "No terminó en el móvil o se perdió la conexión.", "Saisie inachevée ou connexion perdue.", "Eingabe unvollständig oder Verbindung getrennt."],
+"입력한 내용은 휴대폰에 그대로 남아 있습니다.":["What you entered is still on your phone.", "您填写的内容仍保存在手机上。", "您填寫的內容仍保留在手機上。", "入力内容はスマホに残っています。", "Nội dung đã nhập vẫn còn trên điện thoại.", "Оруулсан мэдээлэл утсанд хадгалагдсан.", "Kiritganlaringiz telefonda saqlangan.", "Введённое сохранено в телефоне.", "Sus datos siguen en el móvil.", "Vos données restent sur le téléphone.", "Ihre Eingaben bleiben auf dem Handy."],
+"휴대폰에서 입력을 마친 뒤 다시 시도해 주세요":["Finish on your phone, then try again", "请在手机上填写完后重试", "請在手機上填寫完後再試", "スマホで入力を終えて再試行してください", "Nhập xong trên điện thoại rồi thử lại", "Утсан дээр дуусгаад дахин оролдоно уу", "Telefonda tugatib, qayta urining", "Завершите ввод и повторите", "Termine en el móvil y reintente", "Terminez sur le téléphone puis réessayez", "Am Handy abschließen und erneut versuchen"],
+"다시 시도":["Try again", "重试", "重試", "再試行", "Thử lại", "Дахин оролдох", "Qayta urinish", "Повторить", "Reintentar", "Réessayer", "Erneut versuchen"],
+"이름":["Name", "姓名", "姓名", "氏名", "Họ tên", "Нэр", "Ism", "Имя", "Nombre", "Nom", "Name"],
+"생년월일 · 성별":["Birth date · Sex", "出生日期 · 性别", "出生日期 · 性別", "生年月日・性別", "Ngày sinh · Giới tính", "Төрсөн өдөр · Хүйс", "Tug‘ilgan sana · Jins", "Дата рождения · Пол", "Nacimiento · Sexo", "Naissance · Sexe", "Geburtsdatum · Geschlecht"],
+"국적":["Nationality", "国籍", "國籍", "国籍", "Quốc tịch", "Иргэншил", "Fuqarolik", "Гражданство", "Nacionalidad", "Nationalité", "Nationalität"],
+"휴대폰 번호":["Phone number", "手机号码", "手機號碼", "携帯番号", "Số điện thoại", "Утасны дугаар", "Telefon raqami", "Номер телефона", "Teléfono", "Téléphone", "Handynummer"],
+"여권 · 등록번호":["Passport / ID no.", "护照 · 登记号", "護照 · 居留證號", "旅券・登録番号", "Hộ chiếu · Số đăng ký", "Паспорт · Бүртгэлийн №", "Pasport · Ro‘yxat raqami", "Паспорт / рег. номер", "Pasaporte / ID", "Passeport / ID", "Pass / ID-Nr."],
+"보험 종류":["Insurance type", "保险类型", "保險類型", "保険の種類", "Loại bảo hiểm", "Даатгалын төрөл", "Sug‘urta turi", "Тип страховки", "Tipo de seguro", "Type d’assurance", "Versicherungsart"],
+"보험사 · 보험명":["Insurer · Plan", "保险公司 · 名称", "保險公司 · 名稱", "保険会社・保険名", "Công ty · Tên bảo hiểm", "Даатгагч · Нэр", "Sug‘urtachi · Nomi", "Страховщик · Полис", "Aseguradora · Plan", "Assureur · Contrat", "Versicherer · Tarif"],
+"보험증 번호":["Policy number", "保险证号", "保險證號", "保険証番号", "Số thẻ bảo hiểm", "Даатгалын дугаар", "Polis raqami", "Номер полиса", "N.º de póliza", "N° de police", "Versichertennummer"],
+"보험 기간":["Coverage period", "保险期限", "保險期間", "保険期間", "Thời hạn bảo hiểm", "Даатгалын хугацаа", "Amal qilish muddati", "Срок действия", "Vigencia", "Validité", "Laufzeit"],
+"불러온 접수 정보를 확인해 주세요":["Please check your loaded details", "请确认读取的信息", "請確認讀取的資料", "読み込んだ情報を確認してください", "Vui lòng kiểm tra thông tin đã tải", "Татсан мэдээллээ шалгана уу", "Yuklangan ma’lumotni tekshiring", "Проверьте загруженные данные", "Revise los datos cargados", "Vérifiez vos informations", "Bitte Daten prüfen"],
+"개인정보":["Personal details", "个人信息", "個人資料", "個人情報", "Thông tin cá nhân", "Хувийн мэдээлэл", "Shaxsiy ma’lumot", "Личные данные", "Datos personales", "Infos personnelles", "Persönliche Daten"],
+"보험 정보":["Insurance", "保险信息", "保險資料", "保険情報", "Thông tin bảo hiểm", "Даатгалын мэдээлэл", "Sug‘urta ma’lumoti", "Страховка", "Seguro", "Assurance", "Versicherung"],
+"정보가 맞으면 다음을 눌러 주세요":["If correct, tap Next", "信息正确请点下一步", "資料正確請按下一步", "正しければ「次へ」を押してください", "Nếu đúng, nhấn Tiếp theo", "Зөв бол «Дараах» дарна уу", "To‘g‘ri bo‘lsa, «Keyingi»ni bosing", "Если верно, нажмите «Далее»", "Si es correcto, pulse Siguiente", "Si correct, touchez Suivant", "Wenn richtig, auf Weiter tippen"],
+"{0} 선택 취소":["Remove {0}", "取消选择 {0}", "取消選擇 {0}", "{0}の選択を解除", "Bỏ chọn {0}", "{0} сонголтыг болих", "{0} tanlovini bekor qilish", "Убрать: {0}", "Quitar {0}", "Retirer {0}", "{0} abwählen"],
+"그림을 터치해 부위를 선택해 주세요":["Touch the picture to select an area", "请点击图片选择部位", "請點擊圖片選擇部位", "図をタッチして部位を選んでください", "Chạm vào hình để chọn vị trí", "Зураг дээр дарж хэсгээ сонгоно уу", "Rasmga tegib joyni tanlang", "Коснитесь рисунка", "Toque la figura para elegir", "Touchez l’image pour choisir", "Bitte Stelle im Bild antippen"],
+"아픈 부위를 선택해 주세요":["Select where it hurts", "请选择疼痛部位", "請選擇疼痛部位", "痛む部位を選んでください", "Hãy chọn chỗ đau", "Өвдөж буй хэсгээ сонгоно уу", "Og‘riyotgan joyni tanlang", "Выберите, где болит", "Elija dónde le duele", "Où avez-vous mal ?", "Wo tut es weh?"],
+"신체 방향":["Body side", "身体方向", "身體方向", "体の向き", "Mặt cơ thể", "Биеийн тал", "Tana tomoni", "Сторона тела", "Lado del cuerpo", "Côté du corps", "Körperseite"],
+"여러 곳 선택 가능":["You can select several", "可多选", "可複選", "複数選択できます", "Có thể chọn nhiều", "Олныг сонгож болно", "Bir nechtasini tanlash mumkin", "Можно несколько", "Puede elegir varias", "Plusieurs choix possibles", "Mehrfachauswahl"],
+"곳 선택됨 · 목록을 눌러 취소":["selected · tap list to remove", "处已选 · 点列表取消", "處已選 · 點清單取消", "か所選択・一覧を押して解除", "chỗ đã chọn · chạm để bỏ", "сонгосон · жагсаалтаас болих", "ta tanlandi · bekor qilish uchun bosing", "выбрано · нажмите, чтобы убрать", "elegidas · toque para quitar", "choisie(s) · toucher pour retirer", "gewählt · zum Entfernen tippen"],
+"신체 앞면 그림":["Front body diagram", "身体正面图", "身體正面圖", "体の前面図", "Hình mặt trước cơ thể", "Биеийн урд зураг", "Tananing old rasmi", "Тело спереди", "Cuerpo de frente", "Corps de face", "Körper von vorne"],
+"신체 뒷면 그림":["Back body diagram", "身体背面图", "身體背面圖", "体の背面図", "Hình mặt sau cơ thể", "Биеийн ар зураг", "Tananing orqa rasmi", "Тело сзади", "Cuerpo de espaldas", "Corps de dos", "Körper von hinten"],
+"선택한 부위":["Selected areas", "已选部位", "已選部位", "選んだ部位", "Vị trí đã chọn", "Сонгосон хэсэг", "Tanlangan joylar", "Выбранные места", "Zonas elegidas", "Zones choisies", "Gewählte Stellen"],
+"부위 선택 완료":["Areas selected", "部位选择完成", "部位選擇完成", "部位を選択しました", "Đã chọn vị trí", "Хэсэг сонгосон", "Joy tanlandi", "Места выбраны", "Zonas elegidas", "Zones choisies", "Stellen gewählt"],
+"{0}곳":["{0} selected", "{0}处", "{0}處", "{0}か所", "{0} chỗ", "{0} хэсэг", "{0} ta joy", "мест: {0}", "{0} zona(s)", "{0} zone(s)", "{0} Stelle(n)"],
+"아픈 부위를 1곳 이상 선택해 주세요":["Select at least one painful area", "请至少选择一个疼痛部位", "請至少選擇一個疼痛部位", "痛む部位を1か所以上選んでください", "Chọn ít nhất một chỗ đau", "Дор хаяж нэг хэсэг сонгоно уу", "Kamida bitta joyni tanlang", "Выберите хотя бы одно место", "Elija al menos una zona", "Choisissez au moins une zone", "Mindestens eine Stelle wählen"],
+"수정 완료":["Save changes", "修改完成", "修改完成", "修正完了", "Sửa xong", "Засаж дууссан", "Saqlash", "Сохранить", "Guardar cambios", "Valider", "Speichern"],
+"통증 강도와 증상을 알려주세요":["Tell us your pain level and symptoms", "请告诉我们疼痛程度和症状", "請告訴我們疼痛程度和症狀", "痛みの強さと症状を教えてください", "Cho biết mức đau và triệu chứng", "Өвдөлтийн зэрэг, шинжээ хэлнэ үү", "Og‘riq darajasi va belgilarni ayting", "Укажите силу боли и симптомы", "Indique dolor y síntomas", "Douleur et symptômes", "Schmerzstärke und Symptome"],
+"통증 강도":["Pain level", "疼痛程度", "疼痛程度", "痛みの強さ", "Mức độ đau", "Өвдөлтийн зэрэг", "Og‘riq darajasi", "Сила боли", "Nivel de dolor", "Intensité", "Schmerzstärke"],
+"선택 전":["Not selected", "未选择", "未選擇", "未選択", "Chưa chọn", "Сонгоогүй", "Tanlanmagan", "Не выбрано", "Sin elegir", "Non choisi", "Nicht gewählt"],
+"주요 증상":["Main symptoms", "主要症状", "主要症狀", "主な症状", "Triệu chứng chính", "Гол шинж", "Asosiy belgilar", "Основные симптомы", "Síntomas principales", "Symptômes principaux", "Hauptsymptome"],
+"모두 선택":["Select all that apply", "可多选", "可複選", "複数選択可", "Chọn tất cả phù hợp", "Бүгдийг сонгоно", "Mosini tanlang", "Отметьте все", "Marque todos", "Plusieurs choix", "Alle zutreffenden"],
+"{0}개":["{0}", "{0}项", "{0}項", "{0}件", "{0} mục", "{0}", "{0} ta", "{0}", "{0}", "{0}", "{0}"],
+"통증 강도와 주요 증상을 선택해 주세요":["Select a pain level and symptoms", "请选择疼痛程度和主要症状", "請選擇疼痛程度和主要症狀", "痛みの強さと症状を選んでください", "Chọn mức đau và triệu chứng", "Өвдөлтийн зэрэг, шинжээ сонгоно уу", "Og‘riq darajasi va belgilarni tanlang", "Выберите силу боли и симптомы", "Elija nivel de dolor y síntomas", "Choisissez intensité et symptômes", "Bitte Stärke und Symptome wählen"],
+"더 알리고 싶은 내용이 있나요?":["Anything else to tell us?", "还有要补充的吗？", "還有要補充的嗎？", "他に伝えたいことはありますか？", "Bạn còn muốn cho biết gì không?", "Нэмж хэлэх зүйл байна уу?", "Yana aytmoqchi bo‘lganingiz bormi?", "Хотите что-то добавить?", "¿Algo más que contarnos?", "Autre chose à signaler ?", "Möchten Sie noch etwas mitteilen?"],
+"직접 입력":["Type it in", "直接输入", "直接輸入", "自由入力", "Tự nhập", "Өөрөө бичих", "Yozib kiriting", "Свой текст", "Escribir", "Saisie libre", "Freitext"],
+"{0} / 300자":["{0} / 300", "{0} / 300字", "{0} / 300字", "{0} / 300文字", "{0} / 300", "{0} / 300", "{0} / 300", "{0} / 300", "{0} / 300", "{0} / 300", "{0} / 300"],
+"자주 쓰는 문장":["Quick phrases", "常用语句", "常用語句", "よく使う文", "Câu thường dùng", "Түгээмэл өгүүлбэр", "Tayyor iboralar", "Частые фразы", "Frases comunes", "Phrases rapides", "Häufige Sätze"],
+"건너뛰려면 다음을 눌러 주세요":["Tap Next to skip", "点下一步可跳过", "按下一步可略過", "スキップするには「次へ」", "Nhấn Tiếp theo để bỏ qua", "Алгасах бол «Дараах» дарна уу", "O‘tkazish uchun «Keyingi»ni bosing", "Чтобы пропустить, нажмите «Далее»", "Pulse Siguiente para omitir", "Suivant pour passer", "Zum Überspringen auf Weiter"],
+"통증 {0} / 10":["Pain {0} / 10", "疼痛 {0} / 10", "疼痛 {0} / 10", "痛み {0} / 10", "Đau {0} / 10", "Өвдөлт {0} / 10", "Og‘riq {0} / 10", "Боль {0} / 10", "Dolor {0} / 10", "Douleur {0} / 10", "Schmerz {0} / 10"],
+"가능한 진료 방향을 확인하세요":["Check possible departments", "查看可能的就诊方向", "查看可能的就診方向", "受診の方向を確認してください", "Xem hướng khám phù hợp", "Боломжит чиглэлийг үзнэ үү", "Mumkin bo‘lgan yo‘nalishlarni ko‘ring", "Возможные направления", "Posibles especialidades", "Orientations possibles", "Mögliche Fachrichtungen"],
+"입력한 증상":["Your symptoms", "已输入的症状", "已輸入的症狀", "入力した症状", "Triệu chứng đã nhập", "Оруулсан шинж", "Kiritilgan belgilar", "Ваши симптомы", "Sus síntomas", "Vos symptômes", "Ihre Symptome"],
+"진단이 아니며, 의료진이 최종 판단합니다.":["This is not a diagnosis. Medical staff make the final decision.", "这不是诊断，最终由医护人员判断。", "這不是診斷，最終由醫護人員判斷。", "診断ではありません。最終判断は医療スタッフが行います。", "Đây không phải chẩn đoán. Bác sĩ quyết định cuối cùng.", "Энэ онош биш. Эцсийн шийдвэрийг эмч гаргана.", "Bu tashxis emas. Yakuniy qarorni shifokor qiladi.", "Это не диагноз. Окончательно решает врач.", "No es un diagnóstico. Decide el personal médico.", "Ce n’est pas un diagnostic. Le médecin décide.", "Keine Diagnose. Das medizinische Personal entscheidet."],
+"확인할 단서를 골라 주세요":["Choose what to check", "请选择要确认的线索", "請選擇要確認的線索", "確認する手がかりを選んでください", "Chọn thông tin cần xác nhận", "Шалгах зүйлээ сонгоно уу", "Tekshiriladigan jihatlarni tanlang", "Выберите, что уточнить", "Elija qué revisar", "Choisissez les indices", "Hinweise auswählen"],
+"핵심 단서":["Key clues", "关键线索", "關鍵線索", "重要な手がかり", "Manh mối chính", "Гол сэжүүр", "Asosiy jihatlar", "Ключевые признаки", "Pistas clave", "Indices clés", "Wichtige Hinweise"],
+"2~3개 선택":["Choose 2–3", "选择2~3项", "選擇2~3項", "2～3個選択", "Chọn 2–3", "2–3-ыг сонгоно", "2–3 tasini tanlang", "Выберите 2–3", "Elija 2–3", "Choisissez-en 2–3", "2–3 wählen"],
+"단서 선택 완료":["Clues selected", "线索选择完成", "線索選擇完成", "手がかりを選択しました", "Đã chọn manh mối", "Сэжүүр сонгосон", "Tanlandi", "Признаки выбраны", "Pistas elegidas", "Indices choisis", "Hinweise gewählt"],
+"단서를 2~3개 선택해 주세요":["Select 2–3 clues", "请选择2~3个线索", "請選擇2~3個線索", "手がかりを2～3個選んでください", "Chọn 2–3 manh mối", "2–3 сэжүүр сонгоно уу", "2–3 ta jihat tanlang", "Выберите 2–3 признака", "Elija 2–3 pistas", "Choisissez 2 à 3 indices", "2–3 Hinweise wählen"],
+"관련성 높아짐":["more relevant", "相关性提高", "相關性提高", "関連性アップ", "liên quan hơn", "хамаарал нэмэгдсэн", "bog‘liqlik oshdi", "более вероятно", "más probable", "plus probable", "wahrscheinlicher"],
+"관련성 낮아짐":["less relevant", "相关性降低", "相關性降低", "関連性ダウン", "ít liên quan hơn", "хамаарал буурсан", "bog‘liqlik kamaydi", "менее вероятно", "menos probable", "moins probable", "unwahrscheinlicher"],
+"질문 {0} / {1}":["Question {0} / {1}", "问题 {0} / {1}", "問題 {0} / {1}", "質問 {0} / {1}", "Câu hỏi {0} / {1}", "Асуулт {0} / {1}", "Savol {0} / {1}", "Вопрос {0} / {1}", "Pregunta {0} / {1}", "Question {0} / {1}", "Frage {0} / {1}"],
+"단서 {0} / {1} 반영":["{0} / {1} clues applied", "已反映线索 {0} / {1}", "已反映線索 {0} / {1}", "手がかり {0} / {1} 反映", "Đã tính {0} / {1}", "{0} / {1} тооцсон", "{0} / {1} hisobga olindi", "Учтено {0} / {1}", "{0} / {1} pistas aplicadas", "{0} / {1} indices pris en compte", "{0} / {1} berücksichtigt"],
+"답변 완료":["Answered", "已回答", "已回答", "回答完了", "Đã trả lời", "Хариулсан", "Javob berildi", "Ответ принят", "Respondido", "Répondu", "Beantwortet"],
+"답변을 선택해 주세요":["Please choose an answer", "请选择答案", "請選擇答案", "回答を選んでください", "Vui lòng chọn câu trả lời", "Хариултаа сонгоно уу", "Javobni tanlang", "Выберите ответ", "Elija una respuesta", "Choisissez une réponse", "Bitte Antwort wählen"],
+"추천 진료 방향":["Recommended department", "推荐就诊方向", "建議就診方向", "おすすめの受診先", "Hướng khám đề xuất", "Санал болгох чиглэл", "Tavsiya etilgan yo‘nalish", "Рекомендуемое отделение", "Especialidad recomendada", "Service conseillé", "Empfohlene Fachrichtung"],
+"단서 수정":["Edit clues", "修改线索", "修改線索", "手がかりを修正", "Sửa manh mối", "Сэжүүр засах", "Tahrirlash", "Изменить признаки", "Editar pistas", "Modifier les indices", "Hinweise ändern"],
+"탐색 결과를 확인하세요":["Check your result", "查看分析结果", "查看分析結果", "結果を確認してください", "Xem kết quả", "Үр дүнгээ үзнэ үү", "Natijani ko‘ring", "Ваш результат", "Vea el resultado", "Votre résultat", "Ihr Ergebnis"],
+"응급실 방문이 권장됩니다. 지금 직원에게 알려 주세요.":["Emergency care is advised. Please tell staff now.", "建议去急诊室，请立即告知工作人员。", "建議至急診室，請立即告知工作人員。", "救急受診をおすすめします。今すぐ職員にお知らせください。", "Nên đến cấp cứu. Hãy báo nhân viên ngay.", "Яаралтай тусламж зөвлөж байна. Ажилтанд одоо хэлнэ үү.", "Shoshilinch yordam tavsiya etiladi. Xodimga hozir ayting.", "Нужна неотложная помощь. Сообщите персоналу сейчас.", "Se recomienda ir a urgencias. Avise ahora al personal.", "Urgences conseillées. Prévenez le personnel.", "Notaufnahme empfohlen. Bitte sofort Personal informieren."],
+"직원에게 알리기":["Notify staff", "通知工作人员", "通知工作人員", "職員に知らせる", "Báo nhân viên", "Ажилтанд мэдэгдэх", "Xodimga xabar berish", "Сообщить персоналу", "Avisar al personal", "Prévenir le personnel", "Personal benachrichtigen"],
+"자리에서 움직이지 말고 기다려 주세요":["Please stay where you are and wait", "请在原地不要走动，稍等", "請留在原地稍候", "その場で動かずにお待ちください", "Vui lòng ở yên tại chỗ và chờ", "Байрнаасаа хөдлөлгүй хүлээнэ үү", "Joyingizdan qimirlamay kuting", "Оставайтесь на месте и ждите", "No se mueva y espere", "Restez où vous êtes et patientez", "Bitte bleiben Sie hier und warten"],
+"증상이 심해지면 응급 전화 119에 전화하세요":["If symptoms worsen, call 119", "症状加重请拨打急救电话119", "症狀加重請撥打急救電話119", "悪化したら119に電話してください", "Nếu nặng hơn, gọi cấp cứu 119", "Хүндэрвэл 119 рүү залгана уу", "Ahvol og‘irlashsa 119 ga qo‘ng‘iroq qiling", "Если хуже, звоните 119", "Si empeora, llame al 119", "Si cela s’aggrave, appelez le 119", "Bei Verschlechterung 119 anrufen"],
+"영어 가능 직원이 함께 옵니다":["An English-speaking staff member will come too", "会有会英语的工作人员一同前来", "會有會說英語的工作人員一同前來", "英語のできる職員も来ます", "Sẽ có nhân viên nói tiếng Anh đi cùng", "Англиар ярьдаг ажилтан хамт ирнэ", "Ingliz tilida gapiradigan xodim ham keladi", "Придёт и англоговорящий сотрудник", "Vendrá personal que habla inglés", "Un employé anglophone viendra", "Englischsprachiges Personal kommt mit"],
+"직원을 호출했습니다":["Staff has been called", "已呼叫工作人员", "已呼叫工作人員", "職員を呼びました", "Đã gọi nhân viên", "Ажилтан дуудлаа", "Xodim chaqirildi", "Персонал вызван", "Se ha llamado al personal", "Personnel appelé", "Personal wurde gerufen"],
+"잠시만 기다려 주세요":["Please wait a moment", "请稍候", "請稍候", "少々お待ちください", "Vui lòng đợi một chút", "Түр хүлээнэ үү", "Biroz kuting", "Подождите, пожалуйста", "Espere un momento", "Veuillez patienter", "Bitte einen Moment warten"],
+"직원이 곧 도착합니다.":["Staff will arrive shortly.", "工作人员马上就到。", "工作人員馬上就到。", "職員がまもなく参ります。", "Nhân viên sẽ đến ngay.", "Ажилтан удахгүй ирнэ.", "Xodim tez orada keladi.", "Сотрудник скоро подойдёт.", "El personal llegará pronto.", "Le personnel arrive.", "Personal kommt gleich."],
+"직원이 곧 도착합니다. 잠시만 기다려 주세요.":["Staff will arrive shortly. Please wait.", "工作人员马上就到，请稍候。", "工作人員馬上就到，請稍候。", "職員がまもなく参ります。お待ちください。", "Nhân viên sẽ đến ngay. Vui lòng đợi.", "Ажилтан удахгүй ирнэ. Хүлээнэ үү.", "Xodim tez orada keladi. Kuting.", "Сотрудник скоро подойдёт. Подождите.", "El personal llegará pronto. Espere.", "Le personnel arrive. Patientez.", "Personal kommt gleich. Bitte warten."],
+"응급 상황 안내":["In an emergency", "紧急情况指南", "緊急狀況指引", "緊急時の案内", "Khi khẩn cấp", "Яаралтай үеийн заавар", "Favqulodda holatda", "В экстренном случае", "En caso de urgencia", "En cas d’urgence", "Im Notfall"],
+"접수 계속하기":["Continue check-in", "继续挂号", "繼續掛號", "受付を続ける", "Tiếp tục đăng ký", "Бүртгэл үргэлжлүүлэх", "Davom ettirish", "Продолжить", "Continuar registro", "Continuer", "Anmeldung fortsetzen"],
+"휴대폰":["Phone", "手机", "手機", "携帯", "Điện thoại", "Утас", "Telefon", "Телефон", "Teléfono", "Téléphone", "Handy"],
+"보험":["Insurance", "保险", "保險", "保険", "Bảo hiểm", "Даатгал", "Sug‘urta", "Страховка", "Seguro", "Assurance", "Versicherung"],
+"통증 부위":["Pain areas", "疼痛部位", "疼痛部位", "痛む部位", "Vị trí đau", "Өвдөх хэсэг", "Og‘riq joyi", "Где болит", "Zonas de dolor", "Zones douloureuses", "Schmerzstellen"],
+"입력한 정보를 확인해 주세요":["Please check your information", "请确认输入的信息", "請確認輸入的資料", "入力内容を確認してください", "Vui lòng kiểm tra thông tin", "Мэдээллээ шалгана уу", "Ma’lumotlarni tekshiring", "Проверьте данные", "Revise su información", "Vérifiez vos informations", "Bitte Angaben prüfen"],
+"개인정보 · 보험 정보":["Personal & insurance details", "个人信息 · 保险信息", "個人資料 · 保險資料", "個人情報・保険情報", "Cá nhân · Bảo hiểm", "Хувийн · Даатгал", "Shaxsiy · Sug‘urta", "Личные данные · Страховка", "Datos personales y seguro", "Infos personnelles et assurance", "Daten & Versicherung"],
+"부위 수정":["Edit areas", "修改部位", "修改部位", "部位を修正", "Sửa vị trí", "Хэсэг засах", "Joyni tahrirlash", "Изменить место", "Editar zonas", "Modifier zones", "Stellen ändern"],
+"증상 수정":["Edit symptoms", "修改症状", "修改症狀", "症状を修正", "Sửa triệu chứng", "Шинж засах", "Belgini tahrirlash", "Изменить симптомы", "Editar síntomas", "Modifier symptômes", "Symptome ändern"],
+"개인정보와 증상 정보를 의료진에게 전달하는 것에 동의합니다":["I agree to share my personal and symptom information with medical staff", "我同意将个人信息和症状信息传给医护人员", "我同意將個人資料和症狀資料提供給醫護人員", "個人情報と症状を医療スタッフに伝えることに同意します", "Tôi đồng ý chuyển thông tin cá nhân và triệu chứng cho y bác sĩ", "Хувийн болон шинж тэмдгийн мэдээллийг эмчид дамжуулахыг зөвшөөрнө", "Shaxsiy va belgilar ma’lumotini shifokorga berishga roziman", "Согласен передать мои данные и симптомы медперсоналу", "Acepto compartir mis datos y síntomas con el personal médico", "J’accepte la transmission de mes données au personnel médical", "Ich stimme der Weitergabe an das medizinische Personal zu"],
+"접수를 완료할 수 있습니다":["You can now finish check-in", "可以完成挂号了", "可以完成掛號了", "受付を完了できます", "Có thể hoàn tất đăng ký", "Бүртгэлээ дуусгах боломжтой", "Ro‘yxatni yakunlash mumkin", "Можно завершить регистрацию", "Ya puede finalizar", "Vous pouvez terminer", "Sie können abschließen"],
+"동의에 체크하면 접수를 완료할 수 있습니다":["Check the consent box to finish", "勾选同意后即可完成挂号", "勾選同意後即可完成掛號", "同意にチェックすると完了できます", "Đánh dấu đồng ý để hoàn tất", "Зөвшөөрөл чагталбал дуусгана", "Yakunlash uchun rozilikni belgilang", "Отметьте согласие, чтобы завершить", "Marque el consentimiento para finalizar", "Cochez l’accord pour terminer", "Zum Abschließen zustimmen"],
+"약관 보기":["View terms", "查看条款", "查看條款", "規約を見る", "Xem điều khoản", "Нөхцөл үзэх", "Shartlarni ko‘rish", "Условия", "Ver términos", "Voir les conditions", "Bedingungen"],
+"접수처(3층)에 대기 번호 알리기":["Give your number at the desk (3F)", "到挂号处（3楼）告知号码", "到掛號櫃台（3樓）告知號碼", "受付（3階）で番号を伝える", "Báo số tại quầy (tầng 3)", "Бүртгэл (3 давхар)-д дугаараа хэлэх", "Raqamni qabulxonaga (3-qavat) ayting", "Назовите номер в регистратуре (3 эт.)", "Indique su número en recepción (3.ª planta)", "Donnez votre numéro à l’accueil (3e étage)", "Nummer am Empfang (3. OG) nennen"],
+"대기실 A에서 기다리기":["Wait in Waiting Room A", "在候诊室A等候", "在候診室A等候", "待合室Aで待つ", "Chờ ở phòng chờ A", "A хүлээлгийн өрөөнд хүлээх", "A kutish xonasida kuting", "Ждите в зале A", "Espere en la sala A", "Attendez en salle A", "Im Wartebereich A warten"],
+"이름이 불리면 진료실로 이동":["Go in when your name is called", "叫到名字后进诊室", "叫到名字後進入診間", "名前を呼ばれたら診察室へ", "Vào phòng khám khi được gọi tên", "Нэрээ дуудахад үзлэгт орох", "Ismingiz chaqirilganda kiring", "Войдите, когда вызовут", "Pase cuando lo llamen", "Entrez à l’appel de votre nom", "Bei Aufruf ins Sprechzimmer"],
+"접수가 완료되었습니다":["Check-in complete", "挂号完成", "掛號完成", "受付が完了しました", "Đã đăng ký xong", "Бүртгэл дууслаа", "Ro‘yxat yakunlandi", "Регистрация завершена", "Registro completado", "Enregistrement terminé", "Anmeldung abgeschlossen"],
+"대기 번호":["Queue number", "等候号码", "候診號碼", "受付番号", "Số chờ", "Дарааллын дугаар", "Navbat raqami", "Номер очереди", "Número de turno", "Numéro d’attente", "Wartenummer"],
+"접수 내용 저장":["Save your record", "保存挂号内容", "儲存掛號內容", "受付内容を保存", "Lưu thông tin", "Бүртгэлээ хадгалах", "Saqlash", "Сохранить запись", "Guardar registro", "Enregistrer", "Daten speichern"],
+"다음 단계":["Next steps", "下一步骤", "下一步驟", "次のステップ", "Bước tiếp theo", "Дараагийн алхам", "Keyingi qadamlar", "Что дальше", "Siguientes pasos", "Étapes suivantes", "Nächste Schritte"],
+"처음 화면으로 이동":["Back to start screen", "返回首页", "返回首頁", "最初の画面へ", "Về màn hình đầu", "Эхний дэлгэц рүү", "Bosh ekranga", "На главный экран", "Volver al inicio", "Retour à l’accueil", "Zum Startbildschirm"],
+"처음으로 이동":["Start over", "返回首页", "返回首頁", "最初に戻る", "Về đầu", "Эхлэл рүү", "Boshiga", "В начало", "Inicio", "Accueil", "Zum Anfang"],
+"취소":["Cancel", "取消", "取消", "キャンセル", "Hủy", "Болих", "Bekor qilish", "Отмена", "Cancelar", "Annuler", "Abbrechen"],
+"처음 화면으로 이동할까요?":["Return to the start screen?", "要返回首页吗？", "要返回首頁嗎？", "最初の画面に戻りますか？", "Về màn hình đầu?", "Эхний дэлгэц рүү очих уу?", "Bosh ekranga qaytasizmi?", "Вернуться в начало?", "¿Volver al inicio?", "Revenir à l’accueil ?", "Zum Start zurück?"],
+"입력 중인 내용이 모두 사라집니다.":["Everything you entered will be erased.", "已输入的内容将全部清除。", "已輸入的內容將全部清除。", "入力内容はすべて消えます。", "Mọi thông tin đã nhập sẽ bị xóa.", "Оруулсан бүх мэдээлэл устна.", "Kiritilgan hamma narsa o‘chadi.", "Все введённые данные удалятся.", "Se borrará todo lo ingresado.", "Toute la saisie sera effacée.", "Alle Eingaben werden gelöscht."],
+"이동":["Go", "前往", "前往", "移動", "Đi", "Очих", "O‘tish", "Перейти", "Ir", "Aller", "Los"],
+"개인정보 · 증상 정보 이용 동의 (예시)":["Consent to use personal and symptom data (sample)", "个人信息 · 症状信息使用同意书（示例）", "個人資料 · 症狀資料使用同意書（範例）", "個人情報・症状情報の利用同意（例）", "Đồng ý sử dụng thông tin cá nhân, triệu chứng (mẫu)", "Мэдээлэл ашиглах зөвшөөрөл (жишээ)", "Ma’lumotdan foydalanishga rozilik (namuna)", "Согласие на использование данных (образец)", "Consentimiento de uso de datos (ejemplo)", "Consentement à l’utilisation des données (exemple)", "Einwilligung zur Datennutzung (Muster)"],
+"접수와 진료 목적으로 이름, 생년월일, 성별, 국적, 연락처, 보험 정보와 입력한 증상 정보를 수집해 의료진에게 전달합니다. 수집한 정보는 관련 법령에 따라 보관 뒤 파기하며, 진료 이외의 목적으로 사용하지 않습니다.":["For check-in and treatment, we collect your name, birth date, sex, nationality, contact, insurance and symptoms and pass them to medical staff. Data is kept and destroyed as required by law and is not used for other purposes.", "为挂号和诊疗，我们收集姓名、出生日期、性别、国籍、联系方式、保险及症状信息并传给医护人员。信息依相关法令保存后销毁，不作诊疗以外用途。", "為掛號及診療，我們蒐集姓名、出生日期、性別、國籍、聯絡方式、保險及症狀資料並提供給醫護人員。資料依相關法令保存後銷毀，不作診療以外用途。", "受付と診療のため、氏名・生年月日・性別・国籍・連絡先・保険・症状を収集し医療スタッフに伝えます。法令に従い保管後に破棄し、診療以外には使用しません。", "Để đăng ký và khám chữa bệnh, chúng tôi thu thập họ tên, ngày sinh, giới tính, quốc tịch, liên lạc, bảo hiểm, triệu chứng và chuyển cho y bác sĩ. Dữ liệu được lưu, hủy theo luật và không dùng mục đích khác.", "Бүртгэл, эмчилгээний зорилгоор нэр, төрсөн өдөр, хүйс, иргэншил, холбоо барих, даатгал, шинжийн мэдээллийг цуглуулж эмчид дамжуулна. Хуулийн дагуу хадгалж устгах бөгөөд өөр зорилгоор ашиглахгүй.", "Ro‘yxat va davolash uchun ism, tug‘ilgan sana, jins, fuqarolik, aloqa, sug‘urta va belgilar yig‘ilib shifokorga beriladi. Qonunga muvofiq saqlanib o‘chiriladi, boshqa maqsadda ishlatilmaydi.", "Для регистрации и лечения мы собираем имя, дату рождения, пол, гражданство, контакты, страховку и симптомы и передаём их медперсоналу. Данные хранятся и уничтожаются по закону и не используются в иных целях.", "Para el registro y la atención recogemos nombre, nacimiento, sexo, nacionalidad, contacto, seguro y síntomas y los entregamos al personal médico. Se conservan y destruyen según la ley y no se usan para otros fines.", "Pour l’accueil et les soins, nous collectons nom, naissance, sexe, nationalité, contact, assurance et symptômes, transmis au personnel médical. Données conservées puis détruites selon la loi, sans autre usage.", "Für Anmeldung und Behandlung erheben wir Name, Geburtsdatum, Geschlecht, Nationalität, Kontakt, Versicherung und Symptome und geben sie an das Personal weiter. Speicherung und Löschung nach Gesetz, keine andere Nutzung."],
+"시작할 언어를 먼저 선택해 주세요":["Please choose a language first", "请先选择语言", "請先選擇語言", "先に言語を選んでください", "Vui lòng chọn ngôn ngữ trước", "Эхлээд хэлээ сонгоно уу", "Avval tilni tanlang", "Сначала выберите язык", "Primero elija un idioma", "Choisissez d’abord une langue", "Bitte zuerst Sprache wählen"],
+"접수 방식을 먼저 선택해 주세요":["Please choose a check-in method first", "请先选择挂号方式", "請先選擇掛號方式", "先に受付方法を選んでください", "Vui lòng chọn cách đăng ký trước", "Эхлээд бүртгэлийн аргаа сонгоно уу", "Avval usulni tanlang", "Сначала выберите способ", "Primero elija un método", "Choisissez d’abord une méthode", "Bitte zuerst Methode wählen"],
+"동의에 체크해 주세요":["Please check the consent box", "请勾选同意", "請勾選同意", "同意にチェックしてください", "Vui lòng đánh dấu đồng ý", "Зөвшөөрлийг чагтална уу", "Rozilikni belgilang", "Отметьте согласие", "Marque el consentimiento", "Cochez l’accord", "Bitte zustimmen"],
+"닫기":["Close", "关闭", "關閉", "閉じる", "Đóng", "Хаах", "Yopish", "Закрыть", "Cerrar", "Fermer", "Schließen"],
+"탐색 결과":["See result", "查看结果", "查看結果", "結果を見る", "Xem kết quả", "Үр дүн", "Natija", "Результат", "Ver resultado", "Résultat", "Ergebnis"],
+"예시 데이터를 불러와 표시합니다":["Showing sample data", "正在显示示例数据", "正在顯示範例資料", "サンプルデータを表示します", "Đang hiển thị dữ liệu mẫu", "Жишээ өгөгдөл харуулж байна", "Namuna ma’lumot ko‘rsatilmoqda", "Показаны примерные данные", "Mostrando datos de ejemplo", "Données d’exemple affichées", "Beispieldaten werden angezeigt"],
+"숫자만 입력할 수 있어요":["Numbers only", "只能输入数字", "只能輸入數字", "数字のみ入力できます", "Chỉ nhập được số", "Зөвхөн тоо оруулна", "Faqat raqam kiritiladi", "Только цифры", "Solo números", "Chiffres uniquement", "Nur Zahlen"],
+"아직 완료되지 않았어요":["Not complete yet", "尚未完成", "尚未完成", "まだ完了していません", "Chưa hoàn tất", "Хараахан дуусаагүй", "Hali tugallanmadi", "Ещё не заполнено", "Aún no está completo", "Pas encore terminé", "Noch nicht vollständig"],
+"현장 입력 화면은 생략되고 증상 입력으로 이어집니다":["On-site entry screens are skipped; continuing to symptoms", "现场输入页面省略，直接进入症状输入", "現場輸入頁面省略，直接進入症狀輸入", "現地入力画面は省略し、症状入力へ進みます", "Bỏ qua màn hình nhập tại chỗ, chuyển sang triệu chứng", "Газар дээрх дэлгэцийг алгасаж шинж рүү шилжинэ", "Joyida kiritish oynasi o‘tkazilib, belgilarga o‘tiladi", "Ввод на месте пропущен, переход к симптомам", "Se omite la entrada presencial; siguen los síntomas", "Saisie sur place omise ; passage aux symptômes", "Vor-Ort-Eingabe wird übersprungen; weiter zu Symptomen"],
+"언어를 변경했습니다":["Language changed", "语言已更改", "語言已變更", "言語を変更しました", "Đã đổi ngôn ngữ", "Хэл солигдлоо", "Til o‘zgartirildi", "Язык изменён", "Idioma cambiado", "Langue modifiée", "Sprache geändert"],
+"단서는 최대 3개까지 선택할 수 있어요":["You can select up to 3 clues", "最多可选3个线索", "最多可選3個線索", "手がかりは3個まで選べます", "Chọn tối đa 3 manh mối", "Дээд тал нь 3 сонгоно", "Ko‘pi bilan 3 ta tanlash mumkin", "Не более 3 признаков", "Máximo 3 pistas", "3 indices maximum", "Höchstens 3 Hinweise"],
+"탐색을 건너뛰고 요약 화면으로 이동했습니다":["Skipped the guide and moved to the summary", "已跳过分析，进入摘要页面", "已略過分析，進入摘要頁面", "スキップして確認画面へ移動しました", "Đã bỏ qua, chuyển đến tóm tắt", "Алгасаад хураангуй руу шилжлээ", "O‘tkazib yuborilib, xulosaga o‘tildi", "Пропущено, открыта сводка", "Se omitió y pasó al resumen", "Analyse passée, voici le résumé", "Übersprungen, weiter zur Übersicht"],
+"접수 완료":["Check-in done", "挂号完成", "掛號完成", "受付完了", "Đăng ký xong", "Бүртгэл дууссан", "Ro‘yxat tugadi", "Регистрация готова", "Registro listo", "Terminé", "Angemeldet"]
+};
+const HTML_LANG = { zh: 'zh-Hans', zt: 'zh-Hant' };
+const patterns = Object.keys(WF.I18N).filter((k) => k.includes('{0}')).map((k) => {
+  const free = k === '{0} 선택 취소' || k.indexOf('진행 단계') === 0;
+  const src = k.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, free ? '(.+?)' : '(\\d+)');
+  return { k, re: new RegExp('^' + src + '$') }; });
+
+WF.t = function (text, lang) {
+  const i = WF.I18N_CODES.indexOf(lang);
+  if (i < 0 || !/[가-힣]/.test(text)) return text;
+  const m = /^([\s·]*)([\s\S]*?)([\s·]*)$/.exec(text), core = m[2];
+  let out = core;
+  if (WF.I18N[core]) out = WF.I18N[core][i];
+  else {
+    const p = patterns.find((x) => x.re.test(core));
+    if (p) { const a = p.re.exec(core).slice(1); out = WF.I18N[p.k][i].replace(/\{(\d)\}/g, (_, n) => WF.t(a[n], lang)); }
+    else if (core.includes(' · ')) out = core.split(' · ').map((s) => WF.t(s, lang)).join(' · ');
+    else if (core.includes(', ')) out = core.split(', ').map((s) => WF.t(s, lang)).join(lang === 'zh' || lang === 'zt' || lang === 'ja' ? '、' : ', ');
+  }
+  return m[1] + out + m[3]; };
+
+WF.translateDom = function (root, lang) {
+  if (WF.I18N_CODES.indexOf(lang) < 0) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.parentElement && node.parentElement.closest('textarea, script, style')) continue;
+    let v = WF.t(node.nodeValue, lang);
+    if (v === node.nodeValue) continue;
+    /* 숫자 태그 바로 뒤에 붙는 단위 문구는 띄어쓰기를 넣음 */
+    if (node.nodeValue.indexOf('곳 선택됨') === 0 && !['zh', 'zt', 'ja'].includes(lang)) v = ' ' + v;
+    node.nodeValue = v; }
+  root.querySelectorAll('[aria-label], [placeholder]').forEach((el) => {
+    ['aria-label', 'placeholder'].forEach((a) => { const s = el.getAttribute(a); if (s) { const v = WF.t(s, lang); if (v !== s) el.setAttribute(a, v); } }); }); };
+
+/* 직접 입력란에 들어간 '자주 쓰는 문장'(과 예시 문장)은 언어를 바꾸면 함께 바뀜 */
+WF.convertNote = function (note, from, to) {
+  const keys = WF.PHRASES.concat(['어제 저녁부터 명치 아래가 아파요. 밥을 먹으면 더 불편해요.']);
+  keys.forEach((k) => { note = note.split(WF.t(k, from || 'ko')).join(WF.t(k, to || 'ko')); });
+  return note.slice(0, 300); };
+
+const TITLE = document.title;
+const TITLES = ['International Student Medical Kiosk', '外国留学生医疗自助机', '外籍學生醫療服務機', '留学生向け医療キオスク', 'Kiosk y tế cho du học sinh', 'Гадаад оюутны эмнэлгийн киоск', 'Xorijlik talabalar tibbiy kioski', 'Медицинский киоск для иностранных студентов', 'Quiosco médico para estudiantes internacionales', 'Borne médicale pour étudiants étrangers', 'Medizin-Terminal für internationale Studierende'];
+WF.curLang = 'ko';
+WF.setLang = function (code) {
+  WF.curLang = code || 'ko';
+  document.documentElement.lang = HTML_LANG[WF.curLang] || WF.curLang;
+  const i = WF.I18N_CODES.indexOf(WF.curLang);
+  document.title = i < 0 ? TITLE : TITLES[i]; };
+
+const mount = document.getElementById('mount');
+new MutationObserver(() => WF.translateDom(mount, WF.curLang)).observe(mount, { childList: true, subtree: true });
+})();
+</script>
+<script>
 /* ===== 인터랙티브 프로토타입: 화면 이동 · 상태 · 분기 · 가상 키보드 ===== */
 (function () {
 'use strict';
@@ -2235,6 +2692,7 @@ function syncNext() {
 function render() {
   clearTimeout(timer);
   if (key(cur) === 'det-q' && !S.clues[idx(cur)]) cur = 'det-clue';
+  WF.setLang(S.lang);
   mount.innerHTML = WF.render(cur, S, { veil: veilHtml() });
   syncNext();
   if (cur === 'reg-load') {
@@ -2258,6 +2716,7 @@ function go(id, push) {
   cur = id; dlg = null; render();
   if (moved) focusTitle(); }
 
+function setLanguage(v) { S.note = WF.convertNote(S.note, S.lang, v); S.lang = v; }
 function reset() { S = fresh(); hist = []; dlg = null; cur = 'standby'; render(); }
 
 /* 검토용 이동: id 는 화면 ID('det-q@1') 또는 화면 번호('04-5') */
@@ -2267,10 +2726,10 @@ function jumpTo(id) {
   if (id === cur) { render(); return; }
   const k = key(id), late = ['sym-', 'det-', 'sum-', 'done'].some((p) => k.indexOf(p) === 0);
   const lacks = (k === 'reg-pre' && !S.profile.name) || (late && (!S.parts.length || !S.symptoms.length)) || (k.indexOf('det-') === 0 && !S.clues.length) || ((k.indexOf('sum-') === 0 || k === 'done') && !Object.keys(S.answers).length) || (k === 'done' && !S.consents[0]);
-  if (lacks) { S = Object.assign(fresh(), WF.demo(), { lang: S.lang || 'ko', touched: {}, editFrom: null }); toast('예시 데이터를 불러와 표시합니다'); }
+  if (lacks) { S = Object.assign(fresh(), WF.demo(), { lang: S.lang || 'ko', touched: {}, editFrom: null }); S.note = WF.convertNote(S.note, 'ko', S.lang); WF.setLang(S.lang); toast('예시 데이터를 불러와 표시합니다'); }
   hist = []; dlg = null; S.editFrom = null; cur = id; render(); focusTitle(); }
 
-function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2600); }
+function toast(msg) { toastEl.textContent = WF.t(msg, WF.curLang); toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2600); }
 
 /* 입력 중인 화면의 일부만 다시 그리기 (포커스를 유지하기 위해 전체를 다시 그리지 않음) */
 function snapshot() { const d = document.createElement('div'); d.innerHTML = WF.render(cur, S); return d; }
@@ -2388,15 +2847,16 @@ mount.addEventListener('click', (e) => {
     case 'hero': go('home'); break;
     case 'lang':
       if (!v || v === 'other') { go('lang'); break; }
+      setLanguage(v); WF.setLang(v);
       if (cur !== 'lang') toast(`언어를 변경했습니다 · ${WF.langName(v)}`);
-      S.lang = v; render(); break;
+      render(); break;
     case 'path': S.path = v; render(); break;
     case 'view': S.view = v; render(); break;
     case 'part': { const i = S.parts.indexOf(v); if (i < 0) S.parts.push(v); else S.parts.splice(i, 1); sanitize(); render(); const list = mount.querySelector('.parts ul'); if (list) list.scrollTop = list.scrollHeight; break; }
     case 'unpart': S.parts = S.parts.filter((p) => p !== v); sanitize(); render(); break;
     case 'pain': S.pain = Number(v); render(); break;
     case 'sym': { const i = S.symptoms.indexOf(v); if (i < 0) S.symptoms.push(v); else S.symptoms.splice(i, 1); render(); break; }
-    case 'phrase': if (!S.note.includes(v)) S.note = ((S.note ? S.note + ' ' : '') + v).slice(0, 300); render(); break;
+    case 'phrase': { const p = WF.t(v, S.lang); if (!S.note.includes(p)) S.note = ((S.note ? S.note + ' ' : '') + p).slice(0, 300); render(); break; }
     case 'clue': { const i = S.clues.indexOf(v);
       if (i < 0) { if (S.clues.length >= 3) { toast('단서는 최대 3개까지 선택할 수 있어요'); return; } S.clues.push(v); } else { S.clues.splice(i, 1); delete S.answers[v]; }
       render(); break; }
